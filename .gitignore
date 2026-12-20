@@ -1,7 +1,7 @@
 # dependencies & builds
 node_modules/
 dist/
-lib/
+/functions/lib/
 .next/
 out/
 .turbo/
@@ -33,3 +33,7 @@ ui-debug.log*
 *.drawio.bkp
 playwright-report/
 test-results/
+
+# Playwright
+test-results/
+playwright-report/

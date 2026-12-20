@@ -1,4 +1,6 @@
 @import '@stockbox/tokens/tokens.css';
+/* Tailwind does not scan node_modules: point it at the component sources. */
+@source '../../../../packages/ui/src';
 
 @layer base {
   html {
@@ -7,5 +9,16 @@
   body {
     background: var(--color-background);
     color: var(--color-foreground);
+  }
+}
+
+/* Respect "reduce motion": no transitions or spinning. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }

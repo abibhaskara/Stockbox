@@ -13,6 +13,7 @@
     "src",
     "messages",
     "*.ts",
+    "e2e",
     ".next/types/**/*.ts",
     ".next/dev/types/**/*.ts"
   ],

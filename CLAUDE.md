@@ -11,6 +11,7 @@ pnpm --filter @stockbox/web dev             # web app (Next.js)
 pnpm --filter @stockbox/sidebar build       # Sheets sidebar → apps/sidebar/dist (clasp root)
 pnpm --filter @stockbox/contract generate   # after editing docs/architecture/sheet-contract.schema.json
 pnpm --filter @stockbox/tokens build        # after editing docs/design-system/tokens.json
+pnpm --filter @stockbox/web test:e2e        # axe on /design (after the web build)
 firebase emulators:exec --project demo-stockbox --only firestore "echo ok"
 ```
 

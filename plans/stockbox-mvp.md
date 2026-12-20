@@ -250,7 +250,7 @@ for f in principles content patterns; do test -f docs/design-system/$f.md || exi
 
 ## PRIORITY ③ — PRODUCTION BUILD
 
-### Step 5 — Monorepo scaffold, tokens package, CI `[~]` *(2026-12-21: scaffold built locally on branch `step-05-scaffold`, all checks green; waiting for founder OK to create the private GitHub repo and push)*
+### Step 5 — Monorepo scaffold, tokens package, CI `[x]` *(2026-12-21: PR #1 green and squash-merged into `main`)*
 **Model:** default · **Depends on:** 3, 4 + gate (repo name) · **Branch:** `main` (initial) then `step-05-scaffold`
 
 **Context brief:** Initialize the Stockbox codebase. Docs from Steps 1–4 already exist in `docs/` and become the first commit. Stack per §0.
@@ -300,7 +300,7 @@ firebase emulators:exec --only firestore "echo ok"
 **Exit criteria:** dev + staging fully provisioned; prod provisioned but empty; `docs/env.md` complete.
 **Rollback:** `terraform destroy` on dev/staging; prod untouched until launch.
 
-### Step 6 — UI component library `[ ]`
+### Step 6 — UI component library `[~]` *(2026-12-21: built on branch `step-06-ui`, PR open)*
 **Model:** default · **Depends on:** 5 · **Parallel with:** 7 · **Branch:** `step-06-ui`
 
 **Context brief:** Implement `packages/ui` from `docs/design-system/components.md` using tokens from `packages/tokens`. React components (Radix primitives + Tailwind preset) for the web app; the sidebar (Preact) consumes the same components via `preact/compat` and the `compact` size variant.
@@ -561,6 +561,8 @@ Rationale: QRIS on the free plan costs Stockbox nothing (store's own Midtrans) a
 - Every mutation adds a line to the changelog below.
 
 ## Changelog
+- 2026-12-21 — Step 6 built: `packages/ui` (TypeScript source, Radix + cva + lucide + sonner + cmdk + react-day-picker + TanStack Virtual) with every components.md component incl. IconButton, PlanCard (DraftActionCard `steps`), EmptyState ghost rows, sidebar parts and Logo; `formatIDR`/`parseIdNumber` (integer rupiah, accepts `12,5rb`); built-in strings via `UiProvider` (id default, en). `/design` living style guide (`?theme=&density=`); 61 Vitest tests incl. axe; Playwright `design-a11y` runs axe (contrast included) in Light/Dark × Touch/Desktop/Compact on desktop + mobile, now in CI. Sidebar runs the same components on preact/compat: 27 KB gz today, 126 KB gz with every component (budget 250). Notes: SyncIndicator kept as a component but TopBar omits it by default (patterns.md removed the global indicator); the mobile card list is not virtualized yet (revisit in Step 11 if stock lists get long).
+- 2026-12-21 — Step 5 merged (PR #1, squash). Founder chose Step 6 next; Step 5.5 waits on the GCP billing-account decision (open decision 6).
 - 2026-12-21 — Founder confirmed the Step 19 plan limits and a yearly price of Rp 1.990.000 per toko.
 - 2026-12-21 — Step 5 scaffold: pnpm 11 + Turborepo; apps/web (Next 16, Tailwind 4, next-intl), apps/sidebar (Vite + Preact single-file, 8 KB gz), apps/kasir (Vite + React stub), functions (Functions v2 + esbuild), packages/tokens (generated CSS matches FigCraft export, tested), contract (zod for 18 tabs, 26 tests), flags (fail-closed, per-tenant kill switch, 9 tests), config; CI workflow; CLAUDE.md. TypeScript pinned to 6.0 (TS 7 has no compiler API for typescript-eslint/Next).
 - 2026-12-21 — Founder decisions: interviews waived (build on assumptions, validate with pilots in 20.4); real-Sheets template check folded into Step 8; design system approved (Step 4 `[x]`); 14 screens to design, prioritized by build step in screen-inventory; customer QRIS through each store's own Midtrans (ADR-007 rewritten) → new **Step 11.5**; new **Step 12c Kasir app** (pairing + PIN, sell & pay, offline cash queue, shifts, Bluetooth printer); Step 19 rewritten for Gratis + Rp 199rb/toko with proposed limits and **lock-premium-features** downgrade (Flow 12); "Dibuat oleh Gemini" label removed (✦ icon only); both WhatsApp modes kept (ADR-005); new **20.4 go-to-market** (landing page, WhatsApp CS, help articles, referral, 5 pilots); competitor POS research and legal entity/PSE deferred.
