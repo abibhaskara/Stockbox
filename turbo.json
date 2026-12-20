@@ -7,16 +7,17 @@
     },
     "build": {
       "dependsOn": ["^build", "generate"],
-      "inputs": ["$TURBO_DEFAULT$", "../../docs/**"],
+      "inputs": ["$TURBO_DEFAULT$", "../../docs/**", "$TURBO_ROOT$/packages/*/src/**"],
       "outputs": ["dist/**", "lib/**", ".next/**", "!.next/cache/**"]
     },
     "typecheck": {
-      "dependsOn": ["^build", "generate"]
+      "dependsOn": ["^build", "generate"],
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/packages/*/src/**"]
     },
     "lint": {},
     "test": {
       "dependsOn": ["^build", "generate"],
-      "inputs": ["$TURBO_DEFAULT$", "../../docs/**"]
+      "inputs": ["$TURBO_DEFAULT$", "../../docs/**", "$TURBO_ROOT$/packages/*/src/**"]
     }
   }
 }

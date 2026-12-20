@@ -25,6 +25,10 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm turbo run lint typecheck test build
+      - name: Style guide a11y (axe on /design, light/dark × 3 densities, desktop + mobile)
+        run: |
+          pnpm --filter @stockbox/web exec playwright install --with-deps chromium
+          pnpm --filter @stockbox/web test:e2e
       - name: Generated contract is committed and current
         run: |
           pnpm --filter @stockbox/contract generate

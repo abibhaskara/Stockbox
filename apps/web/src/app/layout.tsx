@@ -3,6 +3,8 @@ import { Poppins } from 'next/font/google';
 import { NextIntlClientProvider } from 'next-intl';
 import { getLocale, getTranslations } from 'next-intl/server';
 import type { ReactNode } from 'react';
+import { UiProviders } from '../components/ui-providers';
+import { isLocale } from '../i18n/config';
 import './globals.css';
 
 const poppins = Poppins({
@@ -22,7 +24,9 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   return (
     <html lang={locale} className={poppins.variable}>
       <body>
-        <NextIntlClientProvider>{children}</NextIntlClientProvider>
+        <NextIntlClientProvider>
+          <UiProviders locale={isLocale(locale) ? locale : 'id'}>{children}</UiProviders>
+        </NextIntlClientProvider>
       </body>
     </html>
   );

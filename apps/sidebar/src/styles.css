@@ -1,4 +1,5 @@
 @import '@stockbox/tokens/tokens.css';
+@source '../../../packages/ui/src';
 
 @layer base {
   html {
