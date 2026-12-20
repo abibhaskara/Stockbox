@@ -500,7 +500,7 @@ WhatsApp is the main home of the **agentic personal assistant** (Step 16): it or
 ### Step 19 — Billing & plan entitlements `[ ]`
 **Model:** default · **Depends on:** 15, ADR-007 decided · **Parallel with:** 10–14 · **Branch:** `step-19-billing`
 
-**Context brief:** Founder decisions 2026-12-20/21: **Gratis** + **Berbayar Rp 199.000/bulan per toko** (1 toko = 1 database/spreadsheet; each paid toko is billed separately). Subscriptions are paid to **Stockbox's own** Midtrans account (ADR-007); check recurring QRIS, otherwise a monthly payment link + reminder 3 days before expiry. Proposed limits (**founder to confirm the numbers**):
+**Context brief:** Founder decisions 2026-12-20/21: **Gratis** + **Berbayar Rp 199.000/bulan per toko** (1 toko = 1 database/spreadsheet; each paid toko is billed separately). Subscriptions are paid to **Stockbox's own** Midtrans account (ADR-007); check recurring QRIS, otherwise a monthly payment link + reminder 3 days before expiry. Limits **confirmed by the founder 2026-12-21**. Yearly option: **Rp 1.990.000/tahun per toko** (12 months for the price of 10).
 
 | | Gratis | Berbayar (per toko) |
 |---|---|---|
@@ -547,7 +547,7 @@ Rationale: QRIS on the free plan costs Stockbox nothing (store's own Midtrans) a
 4. ~~Brand identity~~ — logo + palette done (docs/brand/brand-identity.md); wordmark font DECIDED 2026-12-20: **Poppins Bold**.
 5. ~~Competitor reference~~ — screenshots received 2026-12-20; teardown in `docs/journey/competitors.md`. Indonesian POS alternatives (Moka, Majoo, Pawoon, Olsera, Kasir Pintar): **deferred** by the founder 2026-12-21.
 6. GCP billing account owner for Step 5.5 (which Google account pays the Google Cloud bill) — needed before Step 5.5.
-7. Free-plan limit numbers in Step 19 (proposal written 2026-12-21) — founder to confirm.
+7. ~~Free-plan limits~~ — DECIDED 2026-12-21: table in Step 19 as proposed (100 barang, pemilik saja, asisten 50/bulan, QRIS gratis; Kasir/WhatsApp/staf berbayar; 300 pesan/bulan) + yearly Rp 1.990.000.
 8. Legal entity (PT/CV) and PSE registration at Komdigi — **deferred** by the founder 2026-12-21; must be checked before Midtrans production keys for subscriptions, Meta business verification and public launch (20.3/20.4).
 9. ~~Midtrans merchant model~~ — DECIDED 2026-12-21: each store uses its own Midtrans account (ADR-007).
 10. ~~WhatsApp modes~~ — DECIDED 2026-12-21: keep official + unofficial; policy/ban risks accepted (ADR-005 update).
@@ -561,6 +561,7 @@ Rationale: QRIS on the free plan costs Stockbox nothing (store's own Midtrans) a
 - Every mutation adds a line to the changelog below.
 
 ## Changelog
+- 2026-12-21 — Founder confirmed the Step 19 plan limits and a yearly price of Rp 1.990.000 per toko.
 - 2026-12-21 — Step 5 scaffold: pnpm 11 + Turborepo; apps/web (Next 16, Tailwind 4, next-intl), apps/sidebar (Vite + Preact single-file, 8 KB gz), apps/kasir (Vite + React stub), functions (Functions v2 + esbuild), packages/tokens (generated CSS matches FigCraft export, tested), contract (zod for 18 tabs, 26 tests), flags (fail-closed, per-tenant kill switch, 9 tests), config; CI workflow; CLAUDE.md. TypeScript pinned to 6.0 (TS 7 has no compiler API for typescript-eslint/Next).
 - 2026-12-21 — Founder decisions: interviews waived (build on assumptions, validate with pilots in 20.4); real-Sheets template check folded into Step 8; design system approved (Step 4 `[x]`); 14 screens to design, prioritized by build step in screen-inventory; customer QRIS through each store's own Midtrans (ADR-007 rewritten) → new **Step 11.5**; new **Step 12c Kasir app** (pairing + PIN, sell & pay, offline cash queue, shifts, Bluetooth printer); Step 19 rewritten for Gratis + Rp 199rb/toko with proposed limits and **lock-premium-features** downgrade (Flow 12); "Dibuat oleh Gemini" label removed (✦ icon only); both WhatsApp modes kept (ADR-005); new **20.4 go-to-market** (landing page, WhatsApp CS, help articles, referral, 5 pilots); competitor POS research and legal entity/PSE deferred.
 - 2026-12-19 — v1 created via /blueprint.

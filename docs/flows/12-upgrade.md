@@ -1,6 +1,6 @@
 # Flow 12 — Upgrade, perpanjang & turun paket
 
-Journey stage: **9 Upgrade**. Price: Gratis + **Rp 199.000/bulan per toko** (1 toko = 1 file Sheets). Payment via **Stockbox's own Midtrans account** (QRIS, VA, e-wallet) — ADR-007.
+Journey stage: **9 Upgrade**. Price: Gratis + **Rp 199.000/bulan** or **Rp 1.990.000/tahun** per toko (1 toko = 1 file Sheets). Limits: plan Step 19. Payment via **Stockbox's own Midtrans account** (QRIS, VA, e-wallet) — ADR-007.
 
 ```mermaid
 flowchart TD
@@ -8,7 +8,7 @@ flowchart TD
   A -- "Buka Pengaturan > Paket" --> P
   A -- "Ketuk fitur terkunci 🔒 (Kasir, WhatsApp, staf)" --> L
   L --> P["D14 Paket: Gratis vs Berbayar (dalam rupiah)"]
-  P --> PAY["Bayar via Midtrans"]
+  P --> PAY["Pilih bulanan / tahunan → bayar via Midtrans"]
   PAY -- "Berhasil (notifikasi)" --> E["Fitur aktif langsung + kwitansi di WA/email"]
   PAY -- "Gagal / batal" --> P
   E --> RN["Pengingat perpanjang 3 hari sebelum habis"]
