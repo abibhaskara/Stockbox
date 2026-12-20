@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="315 260 1367 1480" width="1367" height="1480">
+<title>Stockbox</title>
+  <path id="S-top" fill="#00A682" d="M817 268.5L1428 268.5L1250 571L747 571L505.1 991.1A428.5 428.5 0 0 1 817 268.5Z"/>
+  <path id="S-bottom" fill="#00A682" d="M1180 1731.5L569 1731.5L747 1429L1250 1429L1491.9 1008.9A428.5 428.5 0 0 1 1180 1731.5Z"/>
+  <path id="facet-tr" fill="#059465" d="M1428 268.5L1674 695L1497 1000L1250 571Z"/>
+  <path id="facet-bl" fill="#0F624A" d="M569 1731.5L323 1305L500 1000L747 1429Z"/>
+  <path id="cube-top" fill="#9AF0C6" d="M747 571L1250 571L1497 1000L998.5 1000Z"/>
+  <path id="cube-left" fill="#6CE5B2" d="M747 571L998.5 1000L747 1429L500 1000Z"/>
+  <path id="cube-bottom" fill="#12B398" d="M998.5 1000L1497 1000L1250 1429L747 1429Z"/>
+</svg>

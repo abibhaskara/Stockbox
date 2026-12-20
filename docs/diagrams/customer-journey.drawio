@@ -1,0 +1,393 @@
+<mxfile host="Electron" pages="2">
+  <diagram id="journey" name="Journey map">
+    <mxGraphModel dx="2012" dy="1962" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0" adaptiveColors="auto">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" parent="1" style="text;html=1;align=left;verticalAlign=middle;fontSize=22;" value="&lt;b&gt;Stockbox — Customer Journey Map&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:12px&quot;&gt;Phase 1 · Indonesian UMKM · proto-personas Sari, Raka, Dinda, Hendra · source: docs/journey/journey-map.md&lt;/span&gt;" vertex="1">
+          <mxGeometry height="56" width="1200" y="-10" as="geometry" />
+        </mxCell>
+        <mxCell id="ph1" parent="1" style="rounded=1;arcSize=20;whiteSpace=wrap;html=1;fontStyle=1;fontSize=11;fillColor=#dbeafe;fontColor=#1e40af;strokeColor=none;" value="ACQUIRE" vertex="1">
+          <mxGeometry height="30" width="370" x="140" y="50" as="geometry" />
+        </mxCell>
+        <mxCell id="ph2" parent="1" style="rounded=1;arcSize=20;whiteSpace=wrap;html=1;fontStyle=1;fontSize=11;fillColor=#dcfce7;fontColor=#166534;strokeColor=none;" value="ONBOARD" vertex="1">
+          <mxGeometry height="30" width="560" x="520" y="50" as="geometry" />
+        </mxCell>
+        <mxCell id="ph3" parent="1" style="rounded=1;arcSize=20;whiteSpace=wrap;html=1;fontStyle=1;fontSize=11;fillColor=#ffedd5;fontColor=#9a3412;strokeColor=none;" value="USE (HABIT LOOP)" vertex="1">
+          <mxGeometry height="30" width="600" x="1090" y="50" as="geometry" />
+        </mxCell>
+        <mxCell id="ph4" parent="1" style="rounded=1;arcSize=20;whiteSpace=wrap;html=1;fontStyle=1;fontSize=11;fillColor=#ede9fe;fontColor=#5b21b6;strokeColor=none;" value="EXPAND" vertex="1">
+          <mxGeometry height="30" width="560" x="1700" y="50" as="geometry" />
+        </mxCell>
+        <mxCell id="s0" parent="1" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fontStyle=1;fontSize=13;fillColor=#2563eb;fontColor=#ffffff;strokeColor=none;" value="1 · Discover" vertex="1">
+          <mxGeometry height="50" width="180" x="140" y="90" as="geometry" />
+        </mxCell>
+        <mxCell id="s1" parent="1" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fontStyle=1;fontSize=13;fillColor=#2563eb;fontColor=#ffffff;strokeColor=none;" value="2 · Sign in" vertex="1">
+          <mxGeometry height="50" width="180" x="330" y="90" as="geometry" />
+        </mxCell>
+        <mxCell id="s2" parent="1" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fontStyle=1;fontSize=13;fillColor=#16a34a;fontColor=#ffffff;strokeColor=none;" value="3 · Build database" vertex="1">
+          <mxGeometry height="50" width="180" x="520" y="90" as="geometry" />
+        </mxCell>
+        <mxCell id="s3" parent="1" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fontStyle=1;fontSize=13;fillColor=#16a34a;fontColor=#ffffff;strokeColor=none;" value="4 · Customize" vertex="1">
+          <mxGeometry height="50" width="180" x="710" y="90" as="geometry" />
+        </mxCell>
+        <mxCell id="s4" parent="1" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fontStyle=1;fontSize=13;fillColor=#16a34a;fontColor=#ffffff;strokeColor=none;" value="5 · First data and sync" vertex="1">
+          <mxGeometry height="50" width="180" x="900" y="90" as="geometry" />
+        </mxCell>
+        <mxCell id="s5" parent="1" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fontStyle=1;fontSize=13;fillColor=#ea580c;fontColor=#ffffff;strokeColor=none;" value="6 · Daily operations" vertex="1">
+          <mxGeometry height="50" width="180" x="1090" y="90" as="geometry" />
+        </mxCell>
+        <mxCell id="s6" parent="1" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fontStyle=1;fontSize=13;fillColor=#ea580c;fontColor=#ffffff;strokeColor=none;" value="7 · Insights with Gemini" vertex="1">
+          <mxGeometry height="50" width="180" x="1510" y="90" as="geometry" />
+        </mxCell>
+        <mxCell id="s7" parent="1" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fontStyle=1;fontSize=13;fillColor=#7c3aed;fontColor=#ffffff;strokeColor=none;" value="8 · Invite staff" vertex="1">
+          <mxGeometry height="50" width="180" x="1700" y="90" as="geometry" />
+        </mxCell>
+        <mxCell id="s8" parent="1" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fontStyle=1;fontSize=13;fillColor=#7c3aed;fontColor=#ffffff;strokeColor=none;" value="9 · Upgrade" vertex="1">
+          <mxGeometry height="50" width="180" x="1890" y="90" as="geometry" />
+        </mxCell>
+        <mxCell id="s9" parent="1" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fontStyle=1;fontSize=13;fillColor=#7c3aed;fontColor=#ffffff;strokeColor=none;" value="10 · Retain and refer" vertex="1">
+          <mxGeometry height="50" width="180" x="2080" y="90" as="geometry" />
+        </mxCell>
+        <mxCell id="lgoal" parent="1" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#1f2937;fontColor=#ffffff;strokeColor=none;fontStyle=1;fontSize=12;" value="User goal" vertex="1">
+          <mxGeometry height="80" width="130" y="150" as="geometry" />
+        </mxCell>
+        <mxCell id="g0" parent="1" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fontSize=10;fillColor=#ffffff;strokeColor=#cbd5e1;spacing=4;" value="Find a cheap, simple way to stop losing track of stock and money" vertex="1">
+          <mxGeometry height="80" width="180" x="140" y="150" as="geometry" />
+        </mxCell>
+        <mxCell id="g1" parent="1" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fontSize=10;fillColor=#ffffff;strokeColor=#cbd5e1;spacing=4;" value="Get in fast, without yet another password" vertex="1">
+          <mxGeometry height="80" width="180" x="330" y="150" as="geometry" />
+        </mxCell>
+        <mxCell id="g2" parent="1" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fontSize=10;fillColor=#ffffff;strokeColor=#cbd5e1;spacing=4;" value="A working system without configuring anything" vertex="1">
+          <mxGeometry height="80" width="180" x="520" y="150" as="geometry" />
+        </mxCell>
+        <mxCell id="g3" parent="1" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fontSize=10;fillColor=#ffffff;strokeColor=#cbd5e1;spacing=4;" value="Make the system match my products and the words I use" vertex="1">
+          <mxGeometry height="80" width="180" x="710" y="150" as="geometry" />
+        </mxCell>
+        <mxCell id="g4" parent="1" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fontSize=10;fillColor=#ffffff;strokeColor=#cbd5e1;spacing=4;" value="Trust that what I enter is really in my own spreadsheet" vertex="1">
+          <mxGeometry height="80" width="180" x="900" y="150" as="geometry" />
+        </mxCell>
+        <mxCell id="g5" parent="1" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fontSize=10;fillColor=#ffffff;strokeColor=#cbd5e1;spacing=4;" value="Record sales and stock in seconds, in the middle of a busy day" vertex="1">
+          <mxGeometry height="80" width="180" x="1090" y="150" as="geometry" />
+        </mxCell>
+        <mxCell id="g6" parent="1" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fontSize=10;fillColor=#ffffff;strokeColor=#cbd5e1;spacing=4;" value="Know what to restock, what sells, and whether I make money" vertex="1">
+          <mxGeometry height="80" width="180" x="1510" y="150" as="geometry" />
+        </mxCell>
+        <mxCell id="g7" parent="1" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fontSize=10;fillColor=#ffffff;strokeColor=#cbd5e1;spacing=4;" value="Let staff record things without seeing everything (especially money)" vertex="1">
+          <mxGeometry height="80" width="180" x="1700" y="150" as="geometry" />
+        </mxCell>
+        <mxCell id="g8" parent="1" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fontSize=10;fillColor=#ffffff;strokeColor=#cbd5e1;spacing=4;" value="Pay only when it is clearly worth it, with a method I already use" vertex="1">
+          <mxGeometry height="80" width="180" x="1890" y="150" as="geometry" />
+        </mxCell>
+        <mxCell id="g9" parent="1" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fontSize=10;fillColor=#ffffff;strokeColor=#cbd5e1;spacing=4;" value="Run the business smoothly and grow (more outlets, more products)" vertex="1">
+          <mxGeometry height="80" width="180" x="2080" y="150" as="geometry" />
+        </mxCell>
+        <mxCell id="lact" parent="1" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#1f2937;fontColor=#ffffff;strokeColor=none;fontStyle=1;fontSize=12;" value="Actions" vertex="1">
+          <mxGeometry height="90" width="130" y="240" as="geometry" />
+        </mxCell>
+        <mxCell id="a0" parent="1" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fontSize=10;fillColor=#ffffff;strokeColor=#cbd5e1;spacing=4;" value="Sees TikTok/Reels demo, hears about it in a UMKM WhatsApp group, finds it in Workspace Marketplace" vertex="1">
+          <mxGeometry height="90" width="180" x="140" y="240" as="geometry" />
+        </mxCell>
+        <mxCell id="a1" parent="1" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fontSize=10;fillColor=#ffffff;strokeColor=#cbd5e1;spacing=4;" value="Taps “Masuk dengan Google”, picks account, reviews consent, lands in app" vertex="1">
+          <mxGeometry height="90" width="180" x="330" y="240" as="geometry" />
+        </mxCell>
+        <mxCell id="a2" parent="1" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fontSize=10;fillColor=#ffffff;strokeColor=#cbd5e1;spacing=4;" value="Picks template, optionally tells Gemini about the business, names database, sees new sheet + dashboard" vertex="1">
+          <mxGeometry height="90" width="180" x="520" y="240" as="geometry" />
+        </mxCell>
+        <mxCell id="a3" parent="1" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fontSize=10;fillColor=#ffffff;strokeColor=#cbd5e1;spacing=4;" value="Sets categories, labels, units, custom fields; adds products one by one, by paste or CSV" vertex="1">
+          <mxGeometry height="90" width="180" x="710" y="240" as="geometry" />
+        </mxCell>
+        <mxCell id="a4" parent="1" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fontSize=10;fillColor=#ffffff;strokeColor=#cbd5e1;spacing=4;" value="Records opening stock, opens the spreadsheet, sees the rows, maybe edits a cell by hand" vertex="1">
+          <mxGeometry height="90" width="180" x="900" y="240" as="geometry" />
+        </mxCell>
+        <mxCell id="a5" parent="1" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fontSize=10;fillColor=#ffffff;strokeColor=#cbd5e1;spacing=4;" value="Stock in/out, sales and credit sales, payments, purchase orders, adjustments" vertex="1">
+          <mxGeometry height="90" width="180" x="1090" y="240" as="geometry" />
+        </mxCell>
+        <mxCell id="a6" parent="1" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fontSize=10;fillColor=#ffffff;strokeColor=#cbd5e1;spacing=4;" value="Reads insight cards, asks Gemini questions, gets 07:00 WhatsApp briefing, creates PO from suggestion" vertex="1">
+          <mxGeometry height="90" width="180" x="1510" y="240" as="geometry" />
+        </mxCell>
+        <mxCell id="a7" parent="1" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fontSize=10;fillColor=#ffffff;strokeColor=#cbd5e1;spacing=4;" value="Invites staff by email, chooses role (admin, kasir, gudang, viewer), reviews activity log" vertex="1">
+          <mxGeometry height="90" width="180" x="1700" y="240" as="geometry" />
+        </mxCell>
+        <mxCell id="a8" parent="1" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fontSize=10;fillColor=#ffffff;strokeColor=#cbd5e1;spacing=4;" value="Hits a limit, compares plans, pays with QRIS, virtual account or e-wallet" vertex="1">
+          <mxGeometry height="90" width="180" x="1890" y="240" as="geometry" />
+        </mxCell>
+        <mxCell id="a9" parent="1" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fontSize=10;fillColor=#ffffff;strokeColor=#cbd5e1;spacing=4;" value="Uses weekly reports, builds a 2nd database, recommends Stockbox to other UMKM" vertex="1">
+          <mxGeometry height="90" width="180" x="2080" y="240" as="geometry" />
+        </mxCell>
+        <mxCell id="ltp" parent="1" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#1f2937;fontColor=#ffffff;strokeColor=none;fontStyle=1;fontSize=12;" value="Touchpoints" vertex="1">
+          <mxGeometry height="60" width="130" y="340" as="geometry" />
+        </mxCell>
+        <mxCell id="t0" parent="1" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fontSize=10;fillColor=#f1f5f9;strokeColor=#cbd5e1;spacing=4;fontStyle=2;" value="Social · landing page · Marketplace" vertex="1">
+          <mxGeometry height="60" width="180" x="140" y="340" as="geometry" />
+        </mxCell>
+        <mxCell id="t1" parent="1" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fontSize=10;fillColor=#f1f5f9;strokeColor=#cbd5e1;spacing=4;fontStyle=2;" value="Web · Sheets add-on install" vertex="1">
+          <mxGeometry height="60" width="180" x="330" y="340" as="geometry" />
+        </mxCell>
+        <mxCell id="t2" parent="1" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fontSize=10;fillColor=#f1f5f9;strokeColor=#cbd5e1;spacing=4;fontStyle=2;" value="Web stepper · Sheet · Sidebar" vertex="1">
+          <mxGeometry height="60" width="180" x="520" y="340" as="geometry" />
+        </mxCell>
+        <mxCell id="t3" parent="1" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fontSize=10;fillColor=#f1f5f9;strokeColor=#cbd5e1;spacing=4;fontStyle=2;" value="Web · Sidebar · WhatsApp" vertex="1">
+          <mxGeometry height="60" width="180" x="710" y="340" as="geometry" />
+        </mxCell>
+        <mxCell id="t4" parent="1" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fontSize=10;fillColor=#f1f5f9;strokeColor=#cbd5e1;spacing=4;fontStyle=2;" value="Web · Sheet · Sidebar" vertex="1">
+          <mxGeometry height="60" width="180" x="900" y="340" as="geometry" />
+        </mxCell>
+        <mxCell id="t5" parent="1" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fontSize=10;fillColor=#f1f5f9;strokeColor=#cbd5e1;spacing=4;fontStyle=2;" value="WhatsApp voice/photo · Web PWA · Sidebar" vertex="1">
+          <mxGeometry height="60" width="180" x="1090" y="340" as="geometry" />
+        </mxCell>
+        <mxCell id="t6" parent="1" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fontSize=10;fillColor=#f1f5f9;strokeColor=#cbd5e1;spacing=4;fontStyle=2;" value="Web dashboard · Sheet Dashboard tab · WhatsApp" vertex="1">
+          <mxGeometry height="60" width="180" x="1510" y="340" as="geometry" />
+        </mxCell>
+        <mxCell id="t7" parent="1" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fontSize=10;fillColor=#f1f5f9;strokeColor=#cbd5e1;spacing=4;fontStyle=2;" value="Web members screen · staff phones · WhatsApp" vertex="1">
+          <mxGeometry height="60" width="180" x="1700" y="340" as="geometry" />
+        </mxCell>
+        <mxCell id="t8" parent="1" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fontSize=10;fillColor=#f1f5f9;strokeColor=#cbd5e1;spacing=4;fontStyle=2;" value="Web paywall · WhatsApp reminder · email receipt" vertex="1">
+          <mxGeometry height="60" width="180" x="1890" y="340" as="geometry" />
+        </mxCell>
+        <mxCell id="t9" parent="1" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fontSize=10;fillColor=#f1f5f9;strokeColor=#cbd5e1;spacing=4;fontStyle=2;" value="WhatsApp briefing · monthly report · referral link" vertex="1">
+          <mxGeometry height="60" width="180" x="2080" y="340" as="geometry" />
+        </mxCell>
+        <mxCell id="lemo" parent="1" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#1f2937;fontColor=#ffffff;strokeColor=none;fontStyle=1;fontSize=12;" value="Emotion&lt;br&gt;&lt;span style=&quot;font-weight:normal;font-size:10px&quot;&gt;1–5, hypothesis&lt;br&gt;higher = happier&lt;/span&gt;" vertex="1">
+          <mxGeometry height="170" width="130" y="410" as="geometry" />
+        </mxCell>
+        <mxCell id="eb" parent="1" style="rounded=1;arcSize=3;whiteSpace=wrap;html=1;fillColor=#f8fafc;strokeColor=#cbd5e1;" value="" vertex="1">
+          <mxGeometry height="170" width="2120" x="140" y="410" as="geometry" />
+        </mxCell>
+        <mxCell id="d0" parent="1" style="ellipse;whiteSpace=wrap;html=1;fontSize=10;fontStyle=1;fillColor=#fff2cc;strokeColor=#d6b656;" value="3.0" vertex="1">
+          <mxGeometry height="36" width="36" x="212" y="480" as="geometry" />
+        </mxCell>
+        <mxCell id="d1" parent="1" style="ellipse;whiteSpace=wrap;html=1;fontSize=10;fontStyle=1;fillColor=#f8cecc;strokeColor=#b85450;" value="2.5" vertex="1">
+          <mxGeometry height="36" width="36" x="402" y="495" as="geometry" />
+        </mxCell>
+        <mxCell id="d2" parent="1" style="ellipse;whiteSpace=wrap;html=1;fontSize=10;fontStyle=1;fillColor=#d5e8d4;strokeColor=#82b366;" value="4.5" vertex="1">
+          <mxGeometry height="36" width="36" x="592" y="435" as="geometry" />
+        </mxCell>
+        <mxCell id="d3" parent="1" style="ellipse;whiteSpace=wrap;html=1;fontSize=10;fontStyle=1;fillColor=#f8cecc;strokeColor=#b85450;" value="2.8" vertex="1">
+          <mxGeometry height="36" width="36" x="782" y="486" as="geometry" />
+        </mxCell>
+        <mxCell id="d4" parent="1" style="ellipse;whiteSpace=wrap;html=1;fontSize=10;fontStyle=1;fillColor=#fff2cc;strokeColor=#d6b656;" value="3.8" vertex="1">
+          <mxGeometry height="36" width="36" x="972" y="456" as="geometry" />
+        </mxCell>
+        <mxCell id="d5" parent="1" style="ellipse;whiteSpace=wrap;html=1;fontSize=10;fontStyle=1;fillColor=#d5e8d4;strokeColor=#82b366;" value="4.0" vertex="1">
+          <mxGeometry height="36" width="36" x="1162" y="450" as="geometry" />
+        </mxCell>
+        <mxCell id="d6" parent="1" style="ellipse;whiteSpace=wrap;html=1;fontSize=10;fontStyle=1;fillColor=#d5e8d4;strokeColor=#82b366;" value="4.6" vertex="1">
+          <mxGeometry height="36" width="36" x="1582" y="432" as="geometry" />
+        </mxCell>
+        <mxCell id="d7" parent="1" style="ellipse;whiteSpace=wrap;html=1;fontSize=10;fontStyle=1;fillColor=#fff2cc;strokeColor=#d6b656;" value="3.8" vertex="1">
+          <mxGeometry height="36" width="36" x="1772" y="456" as="geometry" />
+        </mxCell>
+        <mxCell id="d8" parent="1" style="ellipse;whiteSpace=wrap;html=1;fontSize=10;fontStyle=1;fillColor=#fff2cc;strokeColor=#d6b656;" value="3.2" vertex="1">
+          <mxGeometry height="36" width="36" x="1962" y="474" as="geometry" />
+        </mxCell>
+        <mxCell id="d9" parent="1" style="ellipse;whiteSpace=wrap;html=1;fontSize=10;fontStyle=1;fillColor=#d5e8d4;strokeColor=#82b366;" value="4.2" vertex="1">
+          <mxGeometry height="36" width="36" x="2152" y="444" as="geometry" />
+        </mxCell>
+        <mxCell id="de1" edge="1" parent="1" source="d0" style="endArrow=none;html=1;strokeWidth=2;strokeColor=#64748b;labelBackgroundColor=default;defaultLabelBackgroundColor=page;" target="d1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="de2" edge="1" parent="1" source="d1" style="endArrow=none;html=1;strokeWidth=2;strokeColor=#64748b;labelBackgroundColor=default;defaultLabelBackgroundColor=page;" target="d2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="de3" edge="1" parent="1" source="d2" style="endArrow=none;html=1;strokeWidth=2;strokeColor=#64748b;labelBackgroundColor=default;defaultLabelBackgroundColor=page;" target="d3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="de4" edge="1" parent="1" source="d3" style="endArrow=none;html=1;strokeWidth=2;strokeColor=#64748b;labelBackgroundColor=default;defaultLabelBackgroundColor=page;" target="d4">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="de5" edge="1" parent="1" source="d4" style="endArrow=none;html=1;strokeWidth=2;strokeColor=#64748b;labelBackgroundColor=default;defaultLabelBackgroundColor=page;" target="d5">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="de6" edge="1" parent="1" source="d5" style="endArrow=none;html=1;strokeWidth=2;strokeColor=#64748b;labelBackgroundColor=default;defaultLabelBackgroundColor=page;" target="d6">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="de7" edge="1" parent="1" source="d6" style="endArrow=none;html=1;strokeWidth=2;strokeColor=#64748b;labelBackgroundColor=default;defaultLabelBackgroundColor=page;" target="d7">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="de8" edge="1" parent="1" source="d7" style="endArrow=none;html=1;strokeWidth=2;strokeColor=#64748b;labelBackgroundColor=default;defaultLabelBackgroundColor=page;" target="d8">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="de9" edge="1" parent="1" source="d8" style="endArrow=none;html=1;strokeWidth=2;strokeColor=#64748b;labelBackgroundColor=default;defaultLabelBackgroundColor=page;" target="d9">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="dip1" parent="1" style="text;html=1;fontSize=10;fontColor=#b91c1c;fontStyle=1;align=center;" value="⚠ Dip: Google consent screen" vertex="1">
+          <mxGeometry height="30" width="160" x="340" y="538" as="geometry" />
+        </mxCell>
+        <mxCell id="dip2" parent="1" style="text;html=1;fontSize=10;fontColor=#b91c1c;fontStyle=1;align=center;" value="⚠ Dip: data-entry effort" vertex="1">
+          <mxGeometry height="30" width="160" x="720" y="530" as="geometry" />
+        </mxCell>
+        <mxCell id="peak" parent="1" style="text;html=1;fontSize=10;fontColor=#15803d;fontStyle=1;align=center;" value="★ Aha: Gemini insight" vertex="1">
+          <mxGeometry height="30" width="160" x="1520" y="472" as="geometry" />
+        </mxCell>
+        <mxCell id="peak2" parent="1" style="text;html=1;fontSize=10;fontColor=#15803d;fontStyle=1;align=center;" value="★ Delight: one-click build" vertex="1">
+          <mxGeometry height="30" width="160" x="530" y="475" as="geometry" />
+        </mxCell>
+        <mxCell id="lpain" parent="1" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#991b1b;fontColor=#ffffff;strokeColor=none;fontStyle=1;fontSize=12;" value="Pain points" vertex="1">
+          <mxGeometry height="100" width="130" y="590" as="geometry" />
+        </mxCell>
+        <mxCell id="p0" parent="1" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fontSize=10;fillColor=#fdecea;strokeColor=#e6a19a;spacing=4;" value="Too many POS/ERP apps that feel expensive or complicated; fear of losing data if the startup closes" vertex="1">
+          <mxGeometry height="100" width="180" x="140" y="590" as="geometry" />
+        </mxCell>
+        <mxCell id="p1" parent="1" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fontSize=10;fillColor=#fdecea;strokeColor=#e6a19a;spacing=4;" value="Google Drive consent looks scary; several Gmail accounts, picks the wrong one; forgotten password" vertex="1">
+          <mxGeometry height="100" width="180" x="330" y="590" as="geometry" />
+        </mxCell>
+        <mxCell id="p2" parent="1" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fontSize=10;fillColor=#fdecea;strokeColor=#e6a19a;spacing=4;" value="Unsure which template fits; empty sheets intimidate; slow creation feels broken" vertex="1">
+          <mxGeometry height="100" width="180" x="520" y="590" as="geometry" />
+        </mxCell>
+        <mxCell id="p3" parent="1" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fontSize=10;fillColor=#fdecea;strokeColor=#e6a19a;spacing=4;" value="Typing hundreds of products on a phone; doesn&#39;t get “custom field”; afraid to break the sheet" vertex="1">
+          <mxGeometry height="100" width="180" x="710" y="590" as="geometry" />
+        </mxCell>
+        <mxCell id="p4" parent="1" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fontSize=10;fillColor=#fdecea;strokeColor=#e6a19a;spacing=4;" value="Sync delays create doubt; manual edits break the format; confusing tabs" vertex="1">
+          <mxGeometry height="100" width="180" x="900" y="590" as="geometry" />
+        </mxCell>
+        <mxCell id="p5" parent="1" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fontSize=10;fillColor=#fdecea;strokeColor=#e6a19a;spacing=4;" value="No time with a customer waiting; bad signal; forgetting to log; staff enter wrong data" vertex="1">
+          <mxGeometry height="100" width="180" x="1090" y="590" as="geometry" />
+        </mxCell>
+        <mxCell id="p6" parent="1" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fontSize=10;fillColor=#fdecea;strokeColor=#e6a19a;spacing=4;" value="AI numbers that don&#39;t match the sheet; generic advice; too many notifications" vertex="1">
+          <mxGeometry height="100" width="180" x="1510" y="590" as="geometry" />
+        </mxCell>
+        <mxCell id="p7" parent="1" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fontSize=10;fillColor=#fdecea;strokeColor=#e6a19a;spacing=4;" value="Staff without Gmail; staff editing the sheet directly; can&#39;t see who changed what" vertex="1">
+          <mxGeometry height="100" width="180" x="1700" y="590" as="geometry" />
+        </mxCell>
+        <mxCell id="p8" parent="1" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fontSize=10;fillColor=#fdecea;strokeColor=#e6a19a;spacing=4;" value="Limit hit at a bad moment; no credit card; fear of auto-renew surprises" vertex="1">
+          <mxGeometry height="100" width="180" x="1890" y="590" as="geometry" />
+        </mxCell>
+        <mxCell id="p9" parent="1" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fontSize=10;fillColor=#fdecea;strokeColor=#e6a19a;spacing=4;" value="Outgrowing features (multi-warehouse, production, marketplace sync); large sheets get slow" vertex="1">
+          <mxGeometry height="100" width="180" x="2080" y="590" as="geometry" />
+        </mxCell>
+        <mxCell id="lopp" parent="1" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#166534;fontColor=#ffffff;strokeColor=none;fontStyle=1;fontSize=12;" value="Opportunities" vertex="1">
+          <mxGeometry height="100" width="130" y="700" as="geometry" />
+        </mxCell>
+        <mxCell id="o0" parent="1" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fontSize=10;fillColor=#e8f5e9;strokeColor=#9cc79f;spacing=4;" value="Lead with “your data stays in your own Google Sheet”; 30-second one-click demo; Bahasa-first" vertex="1">
+          <mxGeometry height="100" width="180" x="140" y="700" as="geometry" />
+        </mxCell>
+        <mxCell id="o1" parent="1" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fontSize=10;fillColor=#e8f5e9;strokeColor=#9cc79f;spacing=4;" value="Pre-consent explainer in plain Bahasa; drive.file scope only; show signed-in account" vertex="1">
+          <mxGeometry height="100" width="180" x="330" y="700" as="geometry" />
+        </mxCell>
+        <mxCell id="o2" parent="1" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fontSize=10;fillColor=#e8f5e9;strokeColor=#9cc79f;spacing=4;" value="Gemini suggests template from one sentence; sample data; honest progress steps" vertex="1">
+          <mxGeometry height="100" width="180" x="520" y="700" as="geometry" />
+        </mxCell>
+        <mxCell id="o3" parent="1" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fontSize=10;fillColor=#e8f5e9;strokeColor=#9cc79f;spacing=4;" value="Paste/CSV import with preview; photo of price list → products; “Info tambahan” wording" vertex="1">
+          <mxGeometry height="100" width="180" x="710" y="700" as="geometry" />
+        </mxCell>
+        <mxCell id="o4" parent="1" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fontSize=10;fillColor=#e8f5e9;strokeColor=#9cc79f;spacing=4;" value="“Tersimpan di Google Sheets ✓” with link to the row; tamper detection + one-tap repair" vertex="1">
+          <mxGeometry height="100" width="180" x="900" y="700" as="geometry" />
+        </mxCell>
+        <mxCell id="o5" parent="1" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fontSize=10;fillColor=#e8f5e9;strokeColor=#9cc79f;spacing=4;" value="WhatsApp assistant: voice → draft → ✅; notes and reminders with undo; transfer photo → payment matched; multi-step plans" vertex="1">
+          <mxGeometry height="100" width="180" x="1090" y="700" as="geometry" />
+        </mxCell>
+        <mxCell id="o6" parent="1" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fontSize=10;fillColor=#e8f5e9;strokeColor=#9cc79f;spacing=4;" value="Every answer cites tab and period; one-tap “Buat PO”; notification preferences" vertex="1">
+          <mxGeometry height="100" width="180" x="1510" y="700" as="geometry" />
+        </mxCell>
+        <mxCell id="o7" parent="1" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fontSize=10;fillColor=#e8f5e9;strokeColor=#9cc79f;spacing=4;" value="Plain role presets; audit log as a readable timeline; staff need no sheet access" vertex="1">
+          <mxGeometry height="100" width="180" x="1700" y="700" as="geometry" />
+        </mxCell>
+        <mxCell id="o8" parent="1" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fontSize=10;fillColor=#e8f5e9;strokeColor=#9cc79f;spacing=4;" value="Soft limits before hard block; never lock users out of their sheet; QRIS monthly; show value delivered" vertex="1">
+          <mxGeometry height="100" width="180" x="1890" y="700" as="geometry" />
+        </mxCell>
+        <mxCell id="o9" parent="1" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fontSize=10;fillColor=#e8f5e9;strokeColor=#9cc79f;spacing=4;" value="Monthly “rapor bisnis” PDF; referral credit; visible Phase 2 roadmap" vertex="1">
+          <mxGeometry height="100" width="180" x="2080" y="700" as="geometry" />
+        </mxCell>
+        <mxCell id="lmet" parent="1" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#1e3a8a;fontColor=#ffffff;strokeColor=none;fontStyle=1;fontSize=12;" value="Success metric" vertex="1">
+          <mxGeometry height="60" width="130" y="810" as="geometry" />
+        </mxCell>
+        <mxCell id="m0" parent="1" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fontSize=10;fontStyle=1;fillColor=#eef3fb;strokeColor=#a8bfe0;spacing=4;" value="Landing → sign-in ≥ 8%" vertex="1">
+          <mxGeometry height="60" width="180" x="140" y="810" as="geometry" />
+        </mxCell>
+        <mxCell id="m1" parent="1" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fontSize=10;fontStyle=1;fillColor=#eef3fb;strokeColor=#a8bfe0;spacing=4;" value="Consent completion ≥ 85%" vertex="1">
+          <mxGeometry height="60" width="180" x="330" y="810" as="geometry" />
+        </mxCell>
+        <mxCell id="m2" parent="1" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fontSize=10;fontStyle=1;fillColor=#eef3fb;strokeColor=#a8bfe0;spacing=4;" value="Built in &lt; 10 s · ≥ 90% of sign-ins build" vertex="1">
+          <mxGeometry height="60" width="180" x="520" y="810" as="geometry" />
+        </mxCell>
+        <mxCell id="m3" parent="1" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fontSize=10;fontStyle=1;fillColor=#eef3fb;strokeColor=#a8bfe0;spacing=4;" value="Median ≥ 10 products in first session" vertex="1">
+          <mxGeometry height="60" width="180" x="710" y="810" as="geometry" />
+        </mxCell>
+        <mxCell id="m4" parent="1" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fontSize=10;fontStyle=1;fillColor=#eef3fb;strokeColor=#a8bfe0;spacing=4;" value="≥ 70% record opening stock on day 1" vertex="1">
+          <mxGeometry height="60" width="180" x="900" y="810" as="geometry" />
+        </mxCell>
+        <mxCell id="m5" parent="1" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fontSize=10;fontStyle=1;fillColor=#eef3fb;strokeColor=#a8bfe0;spacing=4;" value="Sale recorded in ≤ 20 s" vertex="1">
+          <mxGeometry height="60" width="180" x="1090" y="810" as="geometry" />
+        </mxCell>
+        <mxCell id="m6" parent="1" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fontSize=10;fontStyle=1;fillColor=#eef3fb;strokeColor=#a8bfe0;spacing=4;" value="≥ 50% weekly actives use Gemini" vertex="1">
+          <mxGeometry height="60" width="180" x="1510" y="810" as="geometry" />
+        </mxCell>
+        <mxCell id="m7" parent="1" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fontSize=10;fontStyle=1;fillColor=#eef3fb;strokeColor=#a8bfe0;spacing=4;" value="≥ 30% of Pro accounts invite staff" vertex="1">
+          <mxGeometry height="60" width="180" x="1700" y="810" as="geometry" />
+        </mxCell>
+        <mxCell id="m8" parent="1" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fontSize=10;fontStyle=1;fillColor=#eef3fb;strokeColor=#a8bfe0;spacing=4;" value="Paywall → paid ≥ 10%" vertex="1">
+          <mxGeometry height="60" width="180" x="1890" y="810" as="geometry" />
+        </mxCell>
+        <mxCell id="m9" parent="1" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fontSize=10;fontStyle=1;fillColor=#eef3fb;strokeColor=#a8bfe0;spacing=4;" value="Paid month-3 retention ≥ 70%" vertex="1">
+          <mxGeometry height="60" width="180" x="2080" y="810" as="geometry" />
+        </mxCell>
+        <mxCell id="lmom" parent="1" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#854d0e;fontColor=#ffffff;strokeColor=none;fontStyle=1;fontSize=12;" value="Moments that matter" vertex="1">
+          <mxGeometry height="60" width="130" y="880" as="geometry" />
+        </mxCell>
+        <mxCell id="mm1" parent="1" style="shape=note;size=12;whiteSpace=wrap;html=1;fontSize=10;fontStyle=1;fillColor=#fff2cc;strokeColor=#d6b656;" value="#1 Consent without fear" vertex="1">
+          <mxGeometry height="60" width="180" x="330" y="880" as="geometry" />
+        </mxCell>
+        <mxCell id="mm2" parent="1" style="shape=note;size=12;whiteSpace=wrap;html=1;fontSize=10;fontStyle=1;fillColor=#fff2cc;strokeColor=#d6b656;" value="#2 One-click build delight" vertex="1">
+          <mxGeometry height="60" width="180" x="520" y="880" as="geometry" />
+        </mxCell>
+        <mxCell id="mm3" parent="1" style="shape=note;size=12;whiteSpace=wrap;html=1;fontSize=10;fontStyle=1;fillColor=#fff2cc;strokeColor=#d6b656;" value="#3 Painless product entry" vertex="1">
+          <mxGeometry height="60" width="180" x="710" y="880" as="geometry" />
+        </mxCell>
+        <mxCell id="mm4" parent="1" style="shape=note;size=12;whiteSpace=wrap;html=1;fontSize=10;fontStyle=1;fillColor=#fff2cc;strokeColor=#d6b656;" value="#4 Visible sheet truth" vertex="1">
+          <mxGeometry height="60" width="180" x="900" y="880" as="geometry" />
+        </mxCell>
+        <mxCell id="mm5" parent="1" style="shape=note;size=12;whiteSpace=wrap;html=1;fontSize=10;fontStyle=1;fillColor=#fff2cc;strokeColor=#d6b656;" value="#5 Voice note recorded my sale" vertex="1">
+          <mxGeometry height="60" width="180" x="1090" y="880" as="geometry" />
+        </mxCell>
+        <mxCell id="mm6" parent="1" style="shape=note;size=12;whiteSpace=wrap;html=1;fontSize=10;fontStyle=1;fillColor=#fff2cc;strokeColor=#d6b656;" value="#6 Warned before I ran out" vertex="1">
+          <mxGeometry height="60" width="180" x="1510" y="880" as="geometry" />
+        </mxCell>
+        <mxCell id="mm7" parent="1" style="shape=note;size=12;whiteSpace=wrap;html=1;fontSize=10;fontStyle=1;fillColor=#fff2cc;strokeColor=#d6b656;" value="#7 I know which staff did what" vertex="1">
+          <mxGeometry height="60" width="180" x="1700" y="880" as="geometry" />
+        </mxCell>
+        <mxCell id="mm8" parent="1" style="shape=note;size=12;whiteSpace=wrap;html=1;fontSize=10;fontStyle=1;fillColor=#fff2cc;strokeColor=#d6b656;" value="#8 The assistant handled it" vertex="1">
+          <mxGeometry height="60" width="180" x="1660" y="880" as="geometry" />
+        </mxCell>
+        <mxCell id="loop" edge="1" parent="1" source="s6" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;dashed=1;strokeColor=#ea580c;fontColor=#9a3412;fontSize=10;endArrow=block;endFill=1;labelBackgroundColor=default;defaultLabelBackgroundColor=page;verticalAlign=bottom;labelPlacement=auto;" target="s5" value="habit loop: insights drive daily ops">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="personas" name="Personas">
+    <mxGraphModel adaptiveColors="auto" dx="1400" dy="900" grid="1" gridSize="10" page="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="ptitle" value="&lt;b&gt;Stockbox — Proto-personas&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:12px&quot;&gt;Assumption-based. Validate with 5 UMKM interviews (docs/journey/assumptions.md)&lt;/span&gt;" style="text;html=1;align=left;verticalAlign=middle;fontSize=22;" vertex="1" parent="1">
+          <mxGeometry x="0" y="-10" width="900" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="c1" value="Bu Sari — warung / minimarket" style="swimlane;startSize=34;whiteSpace=wrap;html=1;fontStyle=1;fontSize=13;fillColor=#2563eb;fontColor=#ffffff;strokeColor=#2563eb;rounded=1;arcSize=4;" vertex="1" parent="1">
+          <mxGeometry x="0" y="60" width="330" height="380" as="geometry" />
+        </mxCell>
+        <mxCell id="c1t" value="&lt;b&gt;1 outlet · ~400 SKUs · owner + 1 family member&lt;/b&gt;&lt;br&gt;Tools: paper buku kas, calculator, WhatsApp&lt;br&gt;Device: mid-range Android only&lt;br&gt;Pays: ~Rp 25–50 rb/month if it prevents losses&lt;br&gt;&lt;br&gt;&lt;b&gt;Top pains&lt;/b&gt;&lt;br&gt;• Doesn&#39;t notice stock running out&lt;br&gt;• Shop and household money mixed&lt;br&gt;• Stock leaks, forgotten kasbon&lt;br&gt;&lt;br&gt;&lt;b&gt;Design implications&lt;/b&gt;&lt;br&gt;• WhatsApp voice notes as main input&lt;br&gt;• Big tap targets, Bahasa only&lt;br&gt;• Credit sales (piutang) from day one" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;fontSize=11;spacing=8;" vertex="1" parent="c1">
+          <mxGeometry x="0" y="34" width="330" height="346" as="geometry" />
+        </mxCell>
+        <mxCell id="c2" value="Raka — F and B, 2 outlets" style="swimlane;startSize=34;whiteSpace=wrap;html=1;fontStyle=1;fontSize=13;fillColor=#ea580c;fontColor=#ffffff;strokeColor=#ea580c;rounded=1;arcSize=4;" vertex="1" parent="1">
+          <mxGeometry x="360" y="60" width="330" height="380" as="geometry" />
+        </mxCell>
+        <mxCell id="c2t" value="&lt;b&gt;Coffee shop · 6 staff · ~80 raw materials&lt;/b&gt;&lt;br&gt;Tools: POS app, Google Sheets, WhatsApp groups&lt;br&gt;Device: iPhone + MacBook; staff on Android&lt;br&gt;Pays: Rp 100–300 rb/month if it saves admin time&lt;br&gt;&lt;br&gt;&lt;b&gt;Top pains&lt;/b&gt;&lt;br&gt;• Stock across outlets always out of date&lt;br&gt;• Chaotic stock requests in WA groups&lt;br&gt;• No margin per menu item&lt;br&gt;&lt;br&gt;&lt;b&gt;Design implications&lt;/b&gt;&lt;br&gt;• Staff roles (kasir, gudang)&lt;br&gt;• Location field ready for Phase 2&lt;br&gt;• Clean, readable sheet; sidebar use" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;fontSize=11;spacing=8;" vertex="1" parent="c2">
+          <mxGeometry x="0" y="34" width="330" height="346" as="geometry" />
+        </mxCell>
+        <mxCell id="c3" value="Dinda — online reseller" style="swimlane;startSize=34;whiteSpace=wrap;html=1;fontStyle=1;fontSize=13;fillColor=#db2777;fontColor=#ffffff;strokeColor=#db2777;rounded=1;arcSize=4;" vertex="1" parent="1">
+          <mxGeometry x="720" y="60" width="330" height="380" as="geometry" />
+        </mxCell>
+        <mxCell id="c3t" value="&lt;b&gt;Fashion/hijab · ~250 SKUs with variants · 2 helpers&lt;/b&gt;&lt;br&gt;Tools: Shopee/Tokopedia/TikTok Shop, own sheet&lt;br&gt;Device: Android first, old laptop&lt;br&gt;Pays: Rp 50–150 rb/month, compares tools&lt;br&gt;&lt;br&gt;&lt;b&gt;Top pains&lt;/b&gt;&lt;br&gt;• Overselling across marketplaces&lt;br&gt;• Variants make the sheet error-prone&lt;br&gt;• Doesn&#39;t know what to restock pre-campaign&lt;br&gt;&lt;br&gt;&lt;b&gt;Design implications&lt;/b&gt;&lt;br&gt;• Labels, custom fields, bulk paste/CSV&lt;br&gt;• Stock lookup via WhatsApp&lt;br&gt;• Gemini restock suggestions" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;fontSize=11;spacing=8;" vertex="1" parent="c3">
+          <mxGeometry x="0" y="34" width="330" height="346" as="geometry" />
+        </mxCell>
+        <mxCell id="c4" value="Pak Hendra — snack producer" style="swimlane;startSize=34;whiteSpace=wrap;html=1;fontStyle=1;fontSize=13;fillColor=#16a34a;fontColor=#ffffff;strokeColor=#16a34a;rounded=1;arcSize=4;" vertex="1" parent="1">
+          <mxGeometry x="1080" y="60" width="330" height="380" as="geometry" />
+        </mxCell>
+        <mxCell id="c4t" value="&lt;b&gt;Home industry · 8 workers · wholesale to warungs&lt;/b&gt;&lt;br&gt;Tools: notebooks, daughter&#39;s Excel, WhatsApp&lt;br&gt;Device: Android; daughter has a laptop&lt;br&gt;Pays: medium, if it shows true cost and debtors&lt;br&gt;&lt;br&gt;&lt;b&gt;Top pains&lt;/b&gt;&lt;br&gt;• Unknown true cost (HPP) per product&lt;br&gt;• Late-paying warungs tracked on paper&lt;br&gt;• Raw materials run out mid-production&lt;br&gt;&lt;br&gt;&lt;b&gt;Design implications&lt;/b&gt;&lt;br&gt;• Purchasing + receivables are core&lt;br&gt;• Moving-average cost, margin per product&lt;br&gt;• Same database used via WA (father) and web (daughter)" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;fontSize=11;spacing=8;" vertex="1" parent="c4">
+          <mxGeometry x="0" y="34" width="330" height="346" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
