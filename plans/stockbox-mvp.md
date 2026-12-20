@@ -250,7 +250,7 @@ for f in principles content patterns; do test -f docs/design-system/$f.md || exi
 
 ## PRIORITY ③ — PRODUCTION BUILD
 
-### Step 5 — Monorepo scaffold, tokens package, CI `[ ]`
+### Step 5 — Monorepo scaffold, tokens package, CI `[~]` *(2026-12-21: scaffold built locally on branch `step-05-scaffold`, all checks green; waiting for founder OK to create the private GitHub repo and push)*
 **Model:** default · **Depends on:** 3, 4 + gate (repo name) · **Branch:** `main` (initial) then `step-05-scaffold`
 
 **Context brief:** Initialize the Stockbox codebase. Docs from Steps 1–4 already exist in `docs/` and become the first commit. Stack per §0.
@@ -561,6 +561,7 @@ Rationale: QRIS on the free plan costs Stockbox nothing (store's own Midtrans) a
 - Every mutation adds a line to the changelog below.
 
 ## Changelog
+- 2026-12-21 — Step 5 scaffold: pnpm 11 + Turborepo; apps/web (Next 16, Tailwind 4, next-intl), apps/sidebar (Vite + Preact single-file, 8 KB gz), apps/kasir (Vite + React stub), functions (Functions v2 + esbuild), packages/tokens (generated CSS matches FigCraft export, tested), contract (zod for 18 tabs, 26 tests), flags (fail-closed, per-tenant kill switch, 9 tests), config; CI workflow; CLAUDE.md. TypeScript pinned to 6.0 (TS 7 has no compiler API for typescript-eslint/Next).
 - 2026-12-21 — Founder decisions: interviews waived (build on assumptions, validate with pilots in 20.4); real-Sheets template check folded into Step 8; design system approved (Step 4 `[x]`); 14 screens to design, prioritized by build step in screen-inventory; customer QRIS through each store's own Midtrans (ADR-007 rewritten) → new **Step 11.5**; new **Step 12c Kasir app** (pairing + PIN, sell & pay, offline cash queue, shifts, Bluetooth printer); Step 19 rewritten for Gratis + Rp 199rb/toko with proposed limits and **lock-premium-features** downgrade (Flow 12); "Dibuat oleh Gemini" label removed (✦ icon only); both WhatsApp modes kept (ADR-005); new **20.4 go-to-market** (landing page, WhatsApp CS, help articles, referral, 5 pilots); competitor POS research and legal entity/PSE deferred.
 - 2026-12-19 — v1 created via /blueprint.
 - 2026-12-19 — v2 after adversarial review (3 critical, 9 major fixed): sidebar writes routed through backend (ADR-004); added Step 5.5 cloud provisioning; quota budget + per-database write queue; dependency edges corrected (2→3, 6→8, 11/12a→14, 13/14/15/19→16, 15/19→17, 15→19); split 10, 16, 17, 20; hash-chained audit + manual-edit detection; transient-data locations; WhatsApp template/window/auth details; UU PDP pack; verification commands made failing; flags package; templates cut to retail/fnb/blank; gates added (interviews before Step 5).

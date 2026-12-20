@@ -1,0 +1,12 @@
+{
+  "meta": {
+    "title": "Stockbox — stok & jualan rapi di Google Sheets Anda",
+    "description": "Catat stok, nota, dan untung toko Anda. Datanya tersimpan di Google Sheets milik Anda sendiri."
+  },
+  "home": {
+    "headline": "Stok & jualan rapi, langsung di Google Sheets Anda",
+    "body": "Catat barang, nota, dan yang belum bayar. Datanya tetap milik Anda.",
+    "signIn": "Masuk dengan Google",
+    "soon": "Segera hadir"
+  }
+}
