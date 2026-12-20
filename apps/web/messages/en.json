@@ -1,0 +1,12 @@
+{
+  "meta": {
+    "title": "Stockbox — stock & sales in your own Google Sheets",
+    "description": "Track stock, receipts and profit for your shop. Your data stays in your own Google Sheets."
+  },
+  "home": {
+    "headline": "Stock & sales in order, right in your Google Sheets",
+    "body": "Track products, receipts and who still owes you. Your data stays yours.",
+    "signIn": "Sign in with Google",
+    "soon": "Coming soon"
+  }
+}

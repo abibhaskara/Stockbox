@@ -1,0 +1,13 @@
+@import '@stockbox/tokens/tokens.css';
+
+@layer base {
+  html {
+    /* Poppins is not loaded in the sidebar yet (bundle budget); Step 14 decides. */
+    font-family: var(--font-sans);
+  }
+  body {
+    background: var(--color-background);
+    color: var(--color-foreground);
+    margin: 0;
+  }
+}
