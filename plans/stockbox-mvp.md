@@ -310,7 +310,7 @@ firebase emulators:exec --only firestore "echo ok"
 **Exit criteria:** every component in components.md exists with tests; sidebar bundle including ui < 250 KB gzipped.
 **Rollback:** revert PR.
 
-### Step 7 — Auth, Google OAuth & account model `[~]` *(2026-12-21: PR #4; real Google sign-in on dev works)*
+### Step 7 — Auth, Google OAuth & account model `[x]` *(done 2026-12-21, PR #4 merged; real Google sign-in on dev works)*
 **Model:** strongest · **Depends on:** 5.5 · **Parallel with:** 6 · **Branch:** `step-07-auth`
 
 **Context brief:** Users sign in with Google. We need (1) Firebase Auth identity, (2) Google OAuth with scope `drive.file` (+ `openid email profile`) and an **offline refresh token** for server-side Sheets access (ADR-002), stored encrypted with Cloud KMS — never in Firestore plaintext, never sent to the client. Firestore holds metadata only (ADR-001). Project ids and OAuth client ids are in `docs/env.md` (Step 5.5). **One consent prompt only:** a single server-side authorization-code flow, after which the function mints a Firebase **custom token** — do not also use Firebase's Google sign-in popup.
