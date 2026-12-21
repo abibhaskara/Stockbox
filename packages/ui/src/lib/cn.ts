@@ -21,7 +21,13 @@ const twMerge = extendTailwindMerge({
         'compact-label',
         'compact-caption',
       ],
-      spacing: ['control-height', 'control-padding-x', 'control-gap', 'page-padding', 'section-gap'],
+      spacing: [
+        'control-height',
+        'control-padding-x',
+        'control-gap',
+        'page-padding',
+        'section-gap',
+      ],
     },
   },
 });

@@ -53,7 +53,7 @@ Do these per env (dev and staging now; prod before launch).
 2. **Scopes** — Data access: `openid`, `email`, `profile`, `https://www.googleapis.com/auth/drive.file`.
 3. **Web OAuth client** — Clients → Create → Web application, name `stockbox-web-<env>`.
    - Authorized JavaScript origins: the web app origin (dev: `http://localhost:3000`).
-   - Authorized redirect URIs: the auth callback from Step 7.
+   - Authorized redirect URIs: `<web origin>/api/auth/google/callback` (dev: `http://localhost:3000/api/auth/google/callback`).
    - Record the **client id** in the table below (public). Put the **client secret** in Secret Manager:
      run `infra/save-oauth-secret.sh <env>` and paste it into the dialog, never into a chat or a file.
 4. **Apps Script binding** (Step 14) — in the add-on's Apps Script project → Project Settings → Google Cloud Platform project → set the project **number** of the same env.
@@ -89,6 +89,24 @@ gcloud secrets versions disable <old-version> --secret <name> --project <project
 
 KMS keys rotate automatically every 90 days; old key versions stay enabled so existing ciphertext still decrypts. Never destroy a key version that still protects stored tokens.
 
-## Local `.env.local`
+## Running the web app locally
 
-Only public ids go in `apps/web/.env.local` (e.g. `NEXT_PUBLIC_FIREBASE_PROJECT_ID`). Server secrets are read from Secret Manager at runtime, or from the emulator's `.secret.local` (gitignored) during local development.
+**Emulators (default, no Google account needed).** Without any environment file the web app talks to the local emulators and a stand-in for Google's pages:
+
+```bash
+pnpm --filter @stockbox/functions build
+node functions/test/fake-google.mjs &
+firebase emulators:start --project demo-stockbox --only auth,firestore,functions
+pnpm --filter @stockbox/web dev
+```
+
+**Against the dev project.** `apps/web/.env.local` (gitignored; all values are public ids):
+
+```bash
+NEXT_PUBLIC_FIREBASE_PROJECT_ID=stockbox-umkm-dev
+NEXT_PUBLIC_FIREBASE_API_KEY=...
+NEXT_PUBLIC_FIREBASE_APP_ID=...
+FUNCTIONS_API_URL=https://asia-southeast2-stockbox-umkm-dev.cloudfunctions.net/api
+```
+
+`FUNCTIONS_API_URL` and `NEXT_PUBLIC_*` are read at **build time**. The web app proxies `/api/*` to the functions so that the sign-in cookies stay on our own origin. Per-project origins and client ids for the functions are in `functions/src/config.ts`. Server secrets are only ever read from Secret Manager at runtime.

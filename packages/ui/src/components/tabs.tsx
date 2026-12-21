@@ -1,4 +1,6 @@
 /** @jsxImportSource react */
+'use client';
+
 import { Tabs as TabsPrimitive } from 'radix-ui';
 import type { ComponentProps } from 'react';
 import { cn, focusRing } from '../lib/cn';

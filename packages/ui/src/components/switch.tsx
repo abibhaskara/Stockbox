@@ -1,4 +1,6 @@
 /** @jsxImportSource react */
+'use client';
+
 import { Switch as SwitchPrimitive } from 'radix-ui';
 import { useId, type ComponentProps, type ReactNode } from 'react';
 import { cn, focusRing } from '../lib/cn';

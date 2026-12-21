@@ -1,4 +1,6 @@
 /** @jsxImportSource react */
+'use client';
+
 import { ArrowLeft, ExternalLink, X } from 'lucide-react';
 import type { ComponentProps, ReactNode } from 'react';
 import { useUi } from '../../i18n';

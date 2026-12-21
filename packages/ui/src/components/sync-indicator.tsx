@@ -1,4 +1,6 @@
 /** @jsxImportSource react */
+'use client';
+
 import { AlertCircle, CheckCircle2, RefreshCw } from 'lucide-react';
 import type { ComponentProps } from 'react';
 import { useUi } from '../i18n';

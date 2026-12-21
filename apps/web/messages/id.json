@@ -6,7 +6,77 @@
   "home": {
     "headline": "Stok & jualan rapi, langsung di Google Sheets Anda",
     "body": "Catat barang, nota, dan yang belum bayar. Datanya tetap milik Anda.",
-    "signIn": "Masuk dengan Google",
-    "soon": "Segera hadir"
+    "signIn": "Masuk dengan Google"
+  },
+  "common": {
+    "signInGoogle": "Masuk dengan Google",
+    "back": "Kembali",
+    "tryAgain": "Coba lagi",
+    "loading": "Sebentar…"
+  },
+  "signIn": {
+    "title": "Masuk ke Stockbox",
+    "body": "Pakai akun Google Anda. Tidak perlu kata sandi baru.",
+    "next": "Setelah ini, kami jelaskan izinnya dulu."
+  },
+  "consent": {
+    "title": "Stockbox hanya membuka file yang dibuatnya sendiri",
+    "body": "Google akan menanyakan izin. Ini artinya untuk Anda:",
+    "canTitle": "Yang bisa dilakukan Stockbox",
+    "can1": "Membuat file catatan toko di Google Drive Anda",
+    "can2": "Mengisi dan membaca file itu, atau file yang Anda pilih sendiri",
+    "can3": "Melihat nama, email, dan foto akun Anda",
+    "cannotTitle": "Yang tidak bisa dilakukan Stockbox",
+    "cannot1": "Membuka foto, dokumen, atau file lain di Drive Anda",
+    "cannot2": "Membaca Gmail atau kontak Anda",
+    "continue": "Lanjut ke Google",
+    "tick": "Kalau ada kotak centang untuk Google Drive, centang ya. Tanpa itu, catatan toko tidak bisa dibuat.",
+    "wrongAccount": "Punya lebih dari satu akun Google? Anda bisa memilihnya di layar berikut."
+  },
+  "signInError": {
+    "deniedTitle": "Izin dibutuhkan untuk membuat file Anda",
+    "deniedBody": "Belum ada yang dibuat atau diubah. Tekan Lanjut ke Google kalau sudah siap.",
+    "fileTitle": "Izin Google Drive belum dicentang",
+    "fileBody": "Akun Anda belum dibuat. Coba lagi dan centang kotak Google Drive.",
+    "retryTitle": "Masuknya belum berhasil",
+    "retryBody": "Data Anda aman. Coba sekali lagi."
+  },
+  "finish": {
+    "working": "Menyiapkan akun Anda…"
+  },
+  "dashboard": {
+    "title": "Beranda",
+    "greeting": "Halo, {name}",
+    "noStore": "Belum ada toko",
+    "emptyTitle": "Belum ada toko",
+    "emptyBody": "Sebentar lagi Anda bisa membuat toko pertama di sini.",
+    "createStore": "Buat toko",
+    "soon": "Segera hadir",
+    "stores": "Toko Anda",
+    "loadFailed": "Daftar toko belum bisa dibuka. Data Anda aman. Muat ulang halaman ini.",
+    "reauthTitle": "Pemilik perlu masuk lagi",
+    "reauthBody": "Izin Google sudah tidak berlaku. Data toko Anda aman di Google Sheets.",
+    "reauthAction": "Masuk lagi"
+  },
+  "account": {
+    "menu": "Menu akun",
+    "title": "Akun",
+    "settings": "Pengaturan akun",
+    "signOut": "Keluar",
+    "signedInAs": "Masuk sebagai",
+    "plan": "Paket",
+    "planFree": "Gratis",
+    "planPaid": "Berbayar",
+    "deleteTitle": "Hapus akun",
+    "deleteBody": "Menghapus akun Stockbox Anda untuk selamanya. File Google Sheets tetap menjadi milik Anda.",
+    "deleteAction": "Hapus akun saya",
+    "confirmTitle": "Hapus akun Stockbox Anda?",
+    "confirmBody": "Akun, daftar toko, dan akses staf langsung terhapus. Izin Google ikut dicabut. File Google Sheets tetap ada di Drive Anda.",
+    "confirmAction": "Hapus akun",
+    "cancel": "Batal",
+    "reauthNeeded": "Demi keamanan, masuk sekali lagi sebelum menghapus akun.",
+    "deleteFailed": "Akun belum terhapus semuanya. Coba lagi sebentar lagi.",
+    "deleted": "Akun Anda sudah dihapus",
+    "deletedBody": "File Google Sheets Anda tetap ada di Google Drive."
   }
 }

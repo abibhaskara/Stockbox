@@ -1,4 +1,6 @@
 /** @jsxImportSource react */
+'use client';
+
 import { Check } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useUi } from '../i18n';

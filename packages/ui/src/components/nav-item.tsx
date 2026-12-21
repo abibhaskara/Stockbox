@@ -1,4 +1,6 @@
 /** @jsxImportSource react */
+'use client';
+
 import { Slot } from 'radix-ui';
 import type { ComponentProps, ReactNode } from 'react';
 import { cn, focusRing } from '../lib/cn';

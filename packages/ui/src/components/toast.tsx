@@ -1,4 +1,6 @@
 /** @jsxImportSource react */
+'use client';
+
 import { AlertCircle, CheckCircle2, Info } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Toaster as Sonner, toast as sonnerToast } from 'sonner';

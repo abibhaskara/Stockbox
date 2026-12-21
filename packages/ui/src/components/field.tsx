@@ -1,4 +1,6 @@
 /** @jsxImportSource react */
+'use client';
+
 import { Label as LabelPrimitive } from 'radix-ui';
 import {
   createContext,

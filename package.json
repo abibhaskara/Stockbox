@@ -11,7 +11,8 @@
     "typecheck": "turbo run typecheck",
     "test": "turbo run test",
     "check": "turbo run lint typecheck test build",
-    "format": "prettier --write ."
+    "format": "prettier --write .",
+    "test:emulator": "firebase emulators:exec --project demo-stockbox --only firestore,auth \"pnpm --filter @stockbox/functions test:emulator\""
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

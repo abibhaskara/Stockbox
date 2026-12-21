@@ -1,4 +1,6 @@
 /** @jsxImportSource react */
+'use client';
+
 import { Minus, Plus } from 'lucide-react';
 import { useState, type ComponentProps, type FocusEvent } from 'react';
 import { useUi } from '../i18n';
