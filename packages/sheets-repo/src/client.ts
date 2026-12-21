@@ -8,7 +8,20 @@ export interface MatchedMetadata {
   location: { sheetId?: number; dimensionRange?: { sheetId?: number; startIndex?: number } };
 }
 
+export interface SpreadsheetInfo {
+  locale: string;
+  sheets: { sheetId: number; title: string; columnCount: number }[];
+}
+
 export interface SheetsClient {
+  /** Language, tab names and widths; no cell contents. */
+  info(spreadsheetId: string): Promise<SpreadsheetInfo>;
+  /** Formulas as typed or their results, of whole tabs or only their first `rows` lines. */
+  readCells(
+    spreadsheetId: string,
+    tabs: { sheetId: number; rows?: number }[],
+    as: 'FORMULA' | 'UNFORMATTED_VALUE',
+  ): Promise<CellValue[][][]>;
   create(body: unknown): Promise<string>;
   batchUpdate(spreadsheetId: string, requests: SheetsRequest[]): Promise<void>;
   findMetadata(spreadsheetId: string, keys: string[]): Promise<MatchedMetadata[]>;
@@ -77,6 +90,37 @@ export function httpSheetsClient(options: HttpSheetsOptions): SheetsClient {
   }
 
   const base = `${sheetsUrl}/v4/spreadsheets`;
+  async function readRanges(
+    id: string,
+    ranges: { sheetId: number; startRowIndex?: number; endRowIndex?: number }[],
+    valueRenderOption: 'UNFORMATTED_VALUE' | 'FORMULA',
+  ): Promise<{ range: string; values: CellValue[][] }[]> {
+    const res = await call<{
+      valueRanges?: {
+        valueRange: { range: string; values?: CellValue[][] };
+        dataFilters: { gridRange?: { sheetId?: number } }[];
+      }[];
+    }>(
+      'readSheets',
+      'POST',
+      `${base}/${id}/values:batchGetByDataFilter`,
+      {
+        dataFilters: ranges.map((gridRange) => ({ gridRange })),
+        valueRenderOption,
+        dateTimeRenderOption: 'SERIAL_NUMBER',
+        majorDimension: 'ROWS',
+      },
+      true,
+    );
+    return ranges.map(({ sheetId }) => {
+      const hit = res.valueRanges?.find((r) =>
+        r.dataFilters.some((f) => (f.gridRange?.sheetId ?? 0) === sheetId),
+      );
+      if (!hit) throw new SheetsError(404, 'readSheets');
+      return { range: hit.valueRange.range, values: hit.valueRange.values ?? [] };
+    });
+  }
+
   return {
     async create(body) {
       const url = `${base}?fields=spreadsheetId`;
@@ -99,31 +143,37 @@ export function httpSheetsClient(options: HttpSheetsOptions): SheetsClient {
       );
       return (res.matchedDeveloperMetadata ?? []).map((m) => m.developerMetadata);
     },
-    async readSheets(id, sheetIds) {
+    async info(id) {
+      const fields =
+        'properties.locale,sheets.properties(sheetId,title,gridProperties.columnCount)';
       const res = await call<{
-        valueRanges?: {
-          valueRange: { range: string; values?: CellValue[][] };
-          dataFilters: { gridRange?: { sheetId?: number } }[];
+        properties: { locale: string };
+        sheets: {
+          properties: { sheetId?: number; title: string; gridProperties?: { columnCount: number } };
         }[];
-      }>(
-        'readSheets',
-        'POST',
-        `${base}/${id}/values:batchGetByDataFilter`,
-        {
-          dataFilters: sheetIds.map((sheetId) => ({ gridRange: { sheetId } })),
-          valueRenderOption: 'UNFORMATTED_VALUE',
-          dateTimeRenderOption: 'SERIAL_NUMBER',
-          majorDimension: 'ROWS',
-        },
-        true,
-      );
-      return sheetIds.map((sheetId) => {
-        const hit = res.valueRanges?.find((r) =>
-          r.dataFilters.some((f) => (f.gridRange?.sheetId ?? 0) === sheetId),
-        );
-        if (!hit) throw new SheetsError(404, 'readSheets');
-        return { range: hit.valueRange.range, values: hit.valueRange.values ?? [] };
-      });
+      }>('info', 'GET', `${base}/${id}?fields=${encodeURIComponent(fields)}`, undefined, true);
+      return {
+        locale: res.properties.locale,
+        sheets: res.sheets.map(({ properties: p }) => ({
+          sheetId: p.sheetId ?? 0,
+          title: p.title,
+          columnCount: p.gridProperties?.columnCount ?? 0,
+        })),
+      };
+    },
+    readSheets: (id, sheetIds) =>
+      readRanges(
+        id,
+        sheetIds.map((sheetId) => ({ sheetId })),
+        'UNFORMATTED_VALUE',
+      ),
+    async readCells(id, tabs, as) {
+      if (tabs.length === 0) return [];
+      const ranges = tabs.map(({ sheetId, rows }) => ({
+        sheetId,
+        ...(rows ? { startRowIndex: 0, endRowIndex: rows } : {}),
+      }));
+      return (await readRanges(id, ranges, as)).map((r) => r.values);
     },
     async deleteFile(id) {
       await call('deleteFile', 'DELETE', `${driveUrl}/drive/v3/files/${id}`, undefined, true);

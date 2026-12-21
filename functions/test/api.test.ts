@@ -378,6 +378,40 @@ describe('stores', () => {
     expect(JSON.stringify([doc.data(), lock.data()])).not.toMatch(/Beras|15000|brg_/);
   });
 
+  it('finds a deleted column, puts it back with its values, and records the repair', async () => {
+    const s = await store();
+    const path = `/stores/${s.storeId}`;
+    await send(`${path}/products`, { ...beras, key: key(), initialStock: 10 }, s.sidebar);
+    const none = await send(`${path}/repair`, { key: key() }, s.sidebar);
+    expect(none).toMatchObject({ status: 200, body: { repaired: [] } });
+
+    const { sheetId, columns } = (await s.file().layout()).get('stock_movements')!;
+    google.sheets.deleteColumn(s.spreadsheetId, sheetId, columns.get('qty')!);
+    const found = [{ kind: 'column', tab: 'Riwayat Stok', column: 'Jumlah' }];
+    expect((await send(`${path}/check`, {}, s.sidebar)).body).toEqual({ problems: found });
+    const member = db.doc(`databases/${s.storeId}/members/${s.uid}`);
+    await member.update({ role: 'staf' });
+    expect((await send(`${path}/repair`, { key: key() }, s.sidebar)).status).toBe(403);
+    await member.update({ role: 'pemilik' });
+    const res = await send(`${path}/repair`, { key: key() }, s.sidebar);
+    expect(res).toMatchObject({ status: 200, body: { repaired: found } });
+    expect((await send(`${path}/check`, {}, s.sidebar)).body).toEqual({ problems: [] });
+    expect((await s.file().read('stock_movements')).rows[0]!.qty).toBe(10);
+
+    const rows = await audit(s.file());
+    expect(rows.map((r) => r.action)).toEqual([
+      'store.create',
+      'product.create',
+      'stock.initial',
+      'store.repair',
+    ]);
+    expect(firstBrokenLink(rows)).toBe(-1);
+
+    google.sheets.deleteColumn(s.spreadsheetId, sheetId, columns.get('id')!);
+    const refused = await send(`${path}/repair`, { key: key() }, s.sidebar);
+    expect(refused).toMatchObject({ status: 409, body: { error: 'ids_missing' } });
+  });
+
   it('keeps ten simultaneous moves in one chain, and a repeated tap counts once', async () => {
     const s = await store();
     const { productId } = (

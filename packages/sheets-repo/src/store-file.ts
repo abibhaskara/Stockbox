@@ -14,7 +14,7 @@ export class DamagedFileError extends Error {
 
 export type Row = Record<string, CellValue | undefined>;
 
-interface TabLayout {
+export interface TabLayout {
   sheetId: number;
   /** column key → position right now */
   columns: Map<string, number>;
@@ -35,7 +35,8 @@ export class StoreFile {
     readonly spreadsheetId: string,
   ) {}
 
-  private layout() {
+  /** Where the marked tabs and columns are; the same map every time. */
+  layout(): Promise<Map<string, TabLayout>> {
     this.layoutPromise ??= this.client
       .findMetadata(this.spreadsheetId, [TAB_KEY, COLUMN_KEY])
       .then((found) => {
@@ -165,6 +166,23 @@ export class StoreFile {
 
   async write(requests: SheetsRequest[]): Promise<void> {
     await this.client.batchUpdate(this.spreadsheetId, requests);
+  }
+
+  /**
+   * Like `write`, for requests with formulas in English. Sheets reads formulas in the language the
+   * file has when a request arrives, so the switch to English must be a request of its own.
+   */
+  async writeFormulas(requests: SheetsRequest[], locale: string): Promise<void> {
+    const speak = (language: string) => ({
+      updateSpreadsheetProperties: { properties: { locale: language }, fields: 'locale' },
+    });
+    await this.write([speak('en_US')]);
+    try {
+      await this.write([...requests, speak(locale)]);
+    } catch (error) {
+      await this.write([speak(locale)]).catch(() => {}); // the first problem is the one to report
+      throw error;
+    }
   }
 
   private position(tab: string, layout: TabLayout, column: string): number {

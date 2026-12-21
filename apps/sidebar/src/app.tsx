@@ -21,7 +21,7 @@ import {
 import { ArrowDownToLine, ArrowUpFromLine, FileQuestion, Plus, Search, Wrench } from 'lucide-react';
 import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { fill, strings, type Strings } from './i18n';
-import { server, type Product, type StoreView } from './lib/server';
+import { server, type Problem, type Product, type StoreView } from './lib/server';
 import { REASONS, UNITS } from './lib/lists';
 
 type Direction = 'in' | 'out';
@@ -29,10 +29,11 @@ type Screen =
   | { at: 'home' }
   | { at: 'pick'; direction: Direction }
   | { at: 'move'; direction: Direction; product: Product }
-  | { at: 'new' };
+  | { at: 'new' }
+  | { at: 'check' };
 type Store = Extract<StoreView, { state: 'store' }>;
 type Send = (
-  what: 'products' | 'stock',
+  what: 'products' | 'stock' | 'repair',
   body: object,
   saved: string,
 ) => Promise<string | undefined>;
@@ -84,8 +85,8 @@ export function App() {
       </>,
     );
   }
-  if (view.state !== 'store') {
-    const damaged = view.state === 'damaged';
+  const damaged = view.state === 'damaged';
+  if (view.state === 'not_a_store' || (damaged && !view.storeId)) {
     return page(
       root,
       <EmptyState
@@ -120,6 +121,9 @@ export function App() {
   };
   const titles = { in: t.stockIn, out: t.stockOut };
 
+  if (view.state === 'damaged') {
+    return page(root, <CheckData t={t} storeId={view.storeId} send={send} />);
+  }
   switch (screen.at) {
     case 'home':
       return page(
@@ -151,6 +155,11 @@ export function App() {
       return page(
         <SidebarHeader type="back" title={t.newProduct} onBack={home} />,
         <ProductForm t={t} send={send} />,
+      );
+    case 'check':
+      return page(
+        <SidebarHeader type="back" title={t.check} onBack={home} />,
+        <CheckData t={t} storeId={view.storeId} send={send} />,
       );
   }
 }
@@ -211,6 +220,78 @@ function Home(props: {
           }}
         />
       )}
+      <Button variant="outline" size="sm" onClick={() => go({ at: 'check' })}>
+        <Wrench /> {t.check}
+      </Button>
+    </>
+  );
+}
+
+function describeProblem(t: Strings, { kind, tab, column = '' }: Problem) {
+  const text =
+    kind === 'tab'
+      ? t.goneTab
+      : kind === 'column'
+        ? t.goneColumn
+        : column
+          ? t.brokenColumn
+          : t.brokenTab;
+  return fill(text, { tab, column });
+}
+
+/** S09: looks for missing tabs, columns and formulas, and puts them back. */
+function CheckData({ t, storeId, send }: { t: Strings; storeId: string; send: Send }) {
+  const [found, setFound] = useState<Problem[] | { error: string }>();
+  const { saving, error, run } = useSaving();
+  const key = useRequestKey();
+  const check = useCallback(
+    () =>
+      server
+        .sendToStockbox(storeId, 'check', {})
+        .catch(() => ({ ok: false as const, error: 'try_again' }))
+        .then((a) => setFound(a.ok ? (a.data?.problems ?? []) : { error: a.error })),
+    [storeId],
+  );
+  useEffect(() => void check(), [check]);
+
+  if (!found) {
+    return (
+      <p role="status" className="flex items-center gap-2 text-compact-body">
+        <Spinner /> {t.checking}
+      </p>
+    );
+  }
+  if ('error' in found) {
+    const message = found.error === 'try_again' ? t.loadFailed : t.errors[found.error];
+    const retry = () => {
+      setFound(undefined);
+      void check();
+    };
+    return (
+      <>
+        <Alert variant="destructive" title={message ?? t.loadFailed} />
+        <Button onClick={retry}>{t.retry}</Button>
+      </>
+    );
+  }
+  if (found.length === 0) return <Alert variant="success" title={t.checkOk} />;
+  return (
+    <>
+      <Alert variant="warning" title={t.checkFound} />
+      <ul className="flex list-disc flex-col gap-1 pl-4 text-compact-body">
+        {found.map((p) => (
+          <li key={`${p.kind}${p.tab}${p.column}`}>{describeProblem(t, p)}</li>
+        ))}
+      </ul>
+      <p className="text-compact-body text-muted-foreground">{t.repairNote}</p>
+      {error ? <Alert variant="destructive" title={error} /> : null}
+      <Button
+        fullWidth
+        loading={saving}
+        onClick={() => run(() => send('repair', { key }, t.repaired))}
+      >
+        {t.repair}
+      </Button>
     </>
   );
 }

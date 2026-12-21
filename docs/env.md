@@ -107,7 +107,8 @@ infra/deploy-backend.sh dev      # Firestore rules, members index, `api` functio
    file made by Stockbox → Execute. In the sheet: Extensions → Stockbox → Buka Stockbox.
 4. The first save is refused: the backend does not know the add-on's OAuth client yet. Its public id is
    in the function log (`unknown add-on`, field `audience`). Add it to `addonClientIds` in
-   `functions/src/config.ts` and deploy the backend again.
+   `functions/src/config.ts` and deploy the backend again. (Done for dev on 2026-12-21; the menu only shows
+   in the tab opened with Execute.)
 
 The Google account in Sheets must have signed in to Stockbox on the web and belong to the store.
 

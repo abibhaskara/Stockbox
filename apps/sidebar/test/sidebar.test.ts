@@ -78,7 +78,10 @@ describe('getStore', () => {
 
   it('says so when a column it needs is gone', () => {
     const products = tab('products', [['id']], ['id', 'name']);
-    expect(appsScript([meta, products]).run('getStore()')).toMatchObject({ state: 'damaged' });
+    expect(appsScript([meta, products]).run('getStore()')).toMatchObject({
+      state: 'damaged',
+      storeId: 'db_1', // so it can be repaired from here
+    });
   });
 });
 
@@ -88,7 +91,10 @@ describe('sendToStockbox', () => {
 
   it('writes through the backend with the identity token', () => {
     const { run, fetch } = appsScript([], answer(200, { ok: true }));
-    expect(run(`sendToStockbox('db_1', 'stock', { qty: 1 })`)).toEqual({ ok: true });
+    expect(run(`sendToStockbox('db_1', 'stock', { qty: 1 })`)).toEqual({
+      ok: true,
+      data: { ok: true },
+    });
     expect(fetch).toHaveBeenCalledWith(
       'https://api.example/api/stores/db_1/stock',
       expect.objectContaining({

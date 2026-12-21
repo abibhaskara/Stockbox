@@ -114,6 +114,36 @@ test('adds a product', async ({ page }) => {
   });
 });
 
+test('checks the file and repairs what is missing', async ({ page }) => {
+  const problems = [
+    { kind: 'column', tab: 'Riwayat Stok', column: 'Jumlah' },
+    { kind: 'formula', tab: 'Barang', column: 'Stok sekarang' },
+    { kind: 'tab', tab: 'Pelanggan' },
+  ];
+  await openSidebar(page, STORE, [
+    { ok: true, data: { problems } },
+    { ok: false, error: 'ids_missing' },
+  ]);
+  await page.getByRole('button', { name: 'Cek data' }).click();
+  await expect(page.getByText('Kolom Jumlah di tab Riwayat Stok hilang')).toBeVisible();
+  await expect(page.getByText('Hitungan Stok sekarang di tab Barang rusak')).toBeVisible();
+  await expect(page.getByText('Tab Pelanggan hilang')).toBeVisible();
+  await noSeriousProblems(page);
+  await page.getByRole('button', { name: 'Perbaiki' }).click();
+  await expect(page.getByRole('alert').filter({ hasText: 'Kolom ID terhapus' })).toBeVisible();
+  await page.getByRole('button', { name: 'Perbaiki' }).click();
+  await expect(page.getByText('File toko sudah diperbaiki')).toBeVisible();
+  expect((await sent(page)).map((s) => s.what)).toEqual(['check', 'repair', 'repair']);
+});
+
+test('offers the check right away when the panel cannot read the file', async ({ page }) => {
+  await openSidebar(page, { ...base, state: 'damaged', storeId: 'db_1' }, [
+    { ok: true, data: { problems: [{ kind: 'tab', tab: 'Barang' }] } },
+  ]);
+  await expect(page.getByText('Tab Barang hilang')).toBeVisible();
+  await noSeriousProblems(page);
+});
+
 test('explains a file that is not a store', async ({ page }) => {
   await openSidebar(page, { ...base, state: 'not_a_store' });
   await expect(page.getByText('File ini bukan catatan toko Stockbox')).toBeVisible();

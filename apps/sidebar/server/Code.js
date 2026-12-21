@@ -49,7 +49,6 @@ function getStore() {
   const meta = findTab_(spreadsheet, '_meta');
   const products = findTab_(spreadsheet, 'products');
   if (!meta) return Object.assign(base, { state: 'not_a_store' });
-  if (!products) return Object.assign(base, { state: 'damaged' });
 
   const about = {};
   meta
@@ -58,14 +57,16 @@ function getStore() {
     .forEach((row) => {
       about[row[0]] = row[1];
     });
+  const storeId = String(about.database_id || '');
+  if (!products) return Object.assign(base, { state: 'damaged', storeId });
   const at = columnsOf_(products);
   if (['id', 'name', 'unit', 'on_hand'].some((key) => at[key] === undefined)) {
-    return Object.assign(base, { state: 'damaged' });
+    return Object.assign(base, { state: 'damaged', storeId });
   }
   const rows = products.getDataRange().getValues().slice(1);
   return Object.assign(base, {
     state: 'store',
-    storeId: String(about.database_id),
+    storeId,
     name: spreadsheet.getName(),
     products: rows
       .filter((row) => row[at.id] && row[at.name] && row[at.active] !== false)
@@ -81,9 +82,9 @@ function getStore() {
   });
 }
 
-/** Sends one change to Stockbox. Returns { ok } or { ok: false, error: <code> }. */
+/** Asks Stockbox to do something in this store. Returns { ok, data } or { ok: false, error: <code> }. */
 function sendToStockbox(storeId, what, body) {
-  if (!/^db_\w+$/.test(storeId) || (what !== 'products' && what !== 'stock')) {
+  if (!/^db_\w+$/.test(storeId) || !['products', 'stock', 'check', 'repair'].includes(what)) {
     return { ok: false, error: 'invalid_input' };
   }
   const token = ScriptApp.getIdentityToken();
@@ -97,8 +98,9 @@ function sendToStockbox(storeId, what, body) {
       muteHttpExceptions: true,
     });
     const status = response.getResponseCode();
-    if (status >= 200 && status < 300) return { ok: true };
-    return { ok: false, error: JSON.parse(response.getContentText()).error || 'try_again' };
+    const data = JSON.parse(response.getContentText());
+    if (status >= 200 && status < 300) return { ok: true, data };
+    return { ok: false, error: data.error || 'try_again' };
   } catch {
     return { ok: false, error: 'try_again' };
   }

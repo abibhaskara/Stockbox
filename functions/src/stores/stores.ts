@@ -1,16 +1,20 @@
 import { can, ID_PREFIX, lists, type StoreAction } from '@stockbox/contract';
-import { TEMPLATE_KEYS } from '@stockbox/contract/sheet';
+import { sheetContract, TEMPLATE_KEYS, type TemplateKey } from '@stockbox/contract/sheet';
 import {
   buildTemplate,
+  CannotRepairError,
   chain,
+  checkFile,
   DamagedFileError,
   GENESIS,
   httpSheetsClient,
   newId,
   nowIso,
+  repairFile,
   SheetsError,
   StoreFile,
   type AuditEntry,
+  type Problem,
   type Row,
   type SheetsClient,
   type SheetsRequest,
@@ -47,6 +51,7 @@ const createProductInput = z.object({
   minStock: quantity.optional(),
   initialStock: quantity.optional(),
 });
+const repairInput = z.object({ key });
 const moveStockInput = z
   .object({
     key,
@@ -62,6 +67,14 @@ function parse<T>(schema: z.ZodType<T>, input: unknown): T {
   if (!result.success) throw new ApiError(400, 'invalid_input');
   return result.data;
 }
+
+/** Tab and column names as Stockbox made them; nothing the owner typed. */
+const named = (problems: Problem[]) =>
+  problems.map(({ kind, tab, column }) => {
+    const t = sheetContract.tabs.find((x) => x.key === tab)!;
+    const label = t.columns.find((c) => c.key === column)?.label.id;
+    return { kind, tab: t.name.id, ...(label ? { column: label } : {}) };
+  });
 
 export interface StoresDeps {
   db: Firestore;
@@ -194,6 +207,39 @@ export class Stores {
     return { ok: true };
   }
 
+  /** What is missing or broken in the file. Changes nothing. */
+  async check(actor: Actor, storeId: string) {
+    const { client, file, template } = await this.open(actor, storeId, 'store.read');
+    return this.explained(async () => ({
+      problems: named(await checkFile(client, file, template)),
+    }));
+  }
+
+  /** Puts back what is missing. Rows are never removed. */
+  async repair(actor: Actor, storeId: string, input: unknown) {
+    const { key } = parse(repairInput, input);
+    let repaired: Problem[] = [];
+    await this.write(
+      actor,
+      storeId,
+      'store.repair',
+      key,
+      async (file, at, { client, template }) => {
+        const about = { storeId, createdBy: actor.name, createdAt: at };
+        const { problems, requests, locale } = await repairFile(client, file, template, about);
+        repaired = problems;
+        const what = problems.map((p) => [p.kind, p.tab, p.column].filter(Boolean).join(':'));
+        const row = { id: storeId, repaired: what.join(' ') };
+        return {
+          requests,
+          save: (all) => file.writeFormulas(all, locale),
+          changes: what.length ? [{ action: 'store.repair', tab: '_meta', row }] : [],
+        };
+      },
+    );
+    return { repaired: named(repaired) };
+  }
+
   private movement(
     actor: Actor,
     at: string,
@@ -217,6 +263,21 @@ export class Stores {
     };
   }
 
+  /** The store's file, for someone who may do this. */
+  private async open(actor: Actor, storeId: string, action: StoreAction) {
+    if (!/^db_\w{26}$/.test(storeId)) throw new ApiError(404, 'store_not_found');
+    const [store, member] = await Promise.all([
+      this.doc(storeId).get(),
+      this.doc(storeId).collection('members').doc(actor.uid).get(),
+    ]);
+    // Same answer for "does not exist" and "not yours".
+    if (!store.exists || !member.exists) throw new ApiError(404, 'store_not_found');
+    if (!can(member.get('role') as string, action)) throw new ApiError(403, 'not_allowed');
+    const client = this.client(store.get('ownerUid') as string);
+    const file = new StoreFile(client, store.get('spreadsheetId') as string);
+    return { client, file, template: store.get('template') as TemplateKey };
+  }
+
   /** Every change to a store: permission, one writer at a time, one request with its audit rows. */
   private async write(
     actor: Actor,
@@ -226,27 +287,24 @@ export class Stores {
     prepare: (
       file: StoreFile,
       at: string,
+      store: { client: SheetsClient; template: TemplateKey },
     ) => Promise<{
       requests: SheetsRequest[];
       changes: { action: string; tab: string; row: Row }[];
+      /** Instead of a plain write. */
+      save?: (requests: SheetsRequest[]) => Promise<void>;
     }>,
   ): Promise<void> {
-    if (!/^db_\w{26}$/.test(storeId)) throw new ApiError(404, 'store_not_found');
-    const [store, member] = await Promise.all([
-      this.doc(storeId).get(),
-      this.doc(storeId).collection('members').doc(actor.uid).get(),
-    ]);
-    // Same answer for "does not exist" and "not yours".
-    if (!store.exists || !member.exists) throw new ApiError(404, 'store_not_found');
-    if (!can(member.get('role') as string, action)) throw new ApiError(403, 'not_allowed');
-
-    const client = this.client(store.get('ownerUid') as string);
-    const file = new StoreFile(client, store.get('spreadsheetId') as string);
-    const lastHash = async () => String((await file.read('_audit')).rows.at(-1)?.hash ?? '');
+    const { client, file, template } = await this.open(actor, storeId, action);
+    const lastHash = async () => {
+      if (!(await file.layout()).has('_audit')) return ''; // being repaired
+      return String((await file.read('_audit')).rows.at(-1)?.hash ?? '');
+    };
     await this.explained(() =>
       withStoreLock(this.deps.db, storeId, requestKey, lastHash, async ({ head, announce }) => {
         const at = nowIso();
-        const { requests, changes } = await prepare(file, at);
+        const { requests, changes, save } = await prepare(file, at, { client, template });
+        if (changes.length === 0) return;
         const entries = changes.map(({ action, tab, row }): AuditEntry => ({
           id: newId(ID_PREFIX._audit),
           at,
@@ -260,7 +318,7 @@ export class Stores {
         const audit = chain(head, entries);
         requests.push(...(await file.append('_audit', audit)));
         await announce(audit.at(-1)!.hash);
-        await file.write(requests);
+        await (save ? save(requests) : file.write(requests));
       }),
     );
   }
@@ -271,6 +329,7 @@ export class Stores {
       return await work();
     } catch (error) {
       if (error instanceof NeedsReauthError) throw new ApiError(409, 'needs_reauth');
+      if (error instanceof CannotRepairError) throw new ApiError(409, 'ids_missing');
       if (error instanceof DamagedFileError) throw new ApiError(409, 'file_damaged');
       if (error instanceof SheetsError) {
         if (error.status === 403 || error.status === 404) {

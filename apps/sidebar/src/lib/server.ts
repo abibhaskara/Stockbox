@@ -7,7 +7,8 @@ export type Product = {
   usesRecipe: boolean;
 };
 export type StoreView =
-  | { state: 'not_a_store' | 'damaged'; webUrl: string; locale: string }
+  | { state: 'not_a_store'; webUrl: string; locale: string }
+  | { state: 'damaged'; webUrl: string; locale: string; storeId: string }
   | {
       state: 'store';
       webUrl: string;
@@ -16,11 +17,17 @@ export type StoreView =
       name: string;
       products: Product[];
     };
-export type Answer = { ok: true } | { ok: false; error: string };
+/** Names of tabs and columns as they are in the file. */
+export type Problem = { kind: 'tab' | 'column' | 'formula'; tab: string; column?: string };
+export type Answer = { ok: true; data?: { problems?: Problem[] } } | { ok: false; error: string };
 
 interface Server {
   getStore(): Promise<StoreView>;
-  sendToStockbox(storeId: string, what: 'products' | 'stock', body: object): Promise<Answer>;
+  sendToStockbox(
+    storeId: string,
+    what: 'products' | 'stock' | 'check' | 'repair',
+    body: object,
+  ): Promise<Answer>;
 }
 
 type Runner = Record<string, (...args: unknown[]) => void> & {

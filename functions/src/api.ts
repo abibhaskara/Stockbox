@@ -192,12 +192,20 @@ export function createApi({
     if (req.path === '/stores') {
       return { status: 201, body: await stores.create(await actorOf(req), req.body) };
     }
-    const [, storeId, what] = /^\/stores\/(\w+)\/(products|stock)$/.exec(req.path) ?? [];
+    const [, storeId, what] =
+      /^\/stores\/(\w+)\/(products|stock|check|repair)$/.exec(req.path) ?? [];
     if (!storeId) return undefined;
     const actor = await actorOf(req);
-    return what === 'products'
-      ? { status: 201, body: await stores.createProduct(actor, storeId, req.body) }
-      : { status: 200, body: await stores.moveStock(actor, storeId, req.body) };
+    switch (what) {
+      case 'products':
+        return { status: 201, body: await stores.createProduct(actor, storeId, req.body) };
+      case 'stock':
+        return { status: 200, body: await stores.moveStock(actor, storeId, req.body) };
+      case 'check':
+        return { status: 200, body: await stores.check(actor, storeId) };
+      default:
+        return { status: 200, body: await stores.repair(actor, storeId, req.body) };
+    }
   }
 
   return async function handle(req: ApiRequest): Promise<ApiResponse> {
