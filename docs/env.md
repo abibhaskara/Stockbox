@@ -89,6 +89,15 @@ gcloud secrets versions disable <old-version> --secret <name> --project <project
 
 KMS keys rotate automatically every 90 days; old key versions stay enabled so existing ciphertext still decrypts. Never destroy a key version that still protects stored tokens.
 
+## Deploying the backend
+
+```bash
+pnpm check && pnpm test:emulator
+infra/deploy-backend.sh dev      # Firestore rules, members index, `api` function
+```
+
+`firebase deploy` is not used: it cannot install `functions/package.json` in the cloud because of the workspace packages.
+
 ## Running the web app locally
 
 **Emulators (default, no Google account needed).** Without any environment file the web app talks to the local emulators and a stand-in for Google's pages:
@@ -100,7 +109,7 @@ firebase emulators:start --project demo-stockbox --only auth,firestore,functions
 pnpm --filter @stockbox/web dev
 ```
 
-**Against the dev project.** `apps/web/.env.local` (gitignored; all values are public ids):
+**Against the dev project.** `apps/web/.env.development.local` (gitignored; all values are public ids). Not `.env.local`: that one is also read by `next build`, so the browser tests would hit the dev project.
 
 ```bash
 NEXT_PUBLIC_FIREBASE_PROJECT_ID=stockbox-umkm-dev
