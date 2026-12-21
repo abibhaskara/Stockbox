@@ -282,7 +282,7 @@ firebase emulators:exec --only firestore "echo ok"
 **Exit criteria:** CI green on PR; tokens.css generated; contract package exports a zod schema per tab; flags package tested.
 **Rollback:** delete the repo directories except `docs/` and `plans/`.
 
-### Step 5.5 — Cloud provisioning (dev / staging / prod) `[ ]`
+### Step 5.5 — Cloud provisioning (dev / staging / prod) `[~]` *(2026-12-21: branch `step-055-infra`; open items in the changelog)*
 **Model:** strongest · **Depends on:** 5 · **Parallel with:** 6 · **Branch:** `step-055-infra`
 
 **Context brief:** Nothing in GCP/Firebase exists yet. Steps 7, 8, 14, 16 and 17 need projects, OAuth clients, keys and secrets. Provision reproducibly (Terraform preferred; otherwise an idempotent `infra/provision.sh` runbook using `gcloud`/`firebase`). Region: `asia-southeast2` (Jakarta) where available; record per-service regions (Vertex Gemini model availability may require another region — note the cross-border implication for Step 20.1).
@@ -300,7 +300,7 @@ firebase emulators:exec --only firestore "echo ok"
 **Exit criteria:** dev + staging fully provisioned; prod provisioned but empty; `docs/env.md` complete.
 **Rollback:** `terraform destroy` on dev/staging; prod untouched until launch.
 
-### Step 6 — UI component library `[~]` *(2026-12-21: built on branch `step-06-ui`, PR open)*
+### Step 6 — UI component library `[x]` *(done 2026-12-21, PR #2 merged)*
 **Model:** default · **Depends on:** 5 · **Parallel with:** 7 · **Branch:** `step-06-ui`
 
 **Context brief:** Implement `packages/ui` from `docs/design-system/components.md` using tokens from `packages/tokens`. React components (Radix primitives + Tailwind preset) for the web app; the sidebar (Preact) consumes the same components via `preact/compat` and the `compact` size variant.
@@ -546,7 +546,7 @@ Rationale: QRIS on the free plan costs Stockbox nothing (store's own Midtrans) a
 3. ~~GitHub repo name~~ — DECIDED 2026-12-20: repo name **Stockbox** (owner account confirmed at Step 5).
 4. ~~Brand identity~~ — logo + palette done (docs/brand/brand-identity.md); wordmark font DECIDED 2026-12-20: **Poppins Bold**.
 5. ~~Competitor reference~~ — screenshots received 2026-12-20; teardown in `docs/journey/competitors.md`. Indonesian POS alternatives (Moka, Majoo, Pawoon, Olsera, Kasir Pintar): **deferred** by the founder 2026-12-21.
-6. GCP billing account owner for Step 5.5 (which Google account pays the Google Cloud bill) — needed before Step 5.5.
+6. ~~GCP billing account owner~~ — DECIDED 2026-12-21: projects owned by a dedicated Stockbox Google account; billed to the founder's existing billing account (shared as Billing Account User). Can be moved to a separate billing account later.
 7. ~~Free-plan limits~~ — DECIDED 2026-12-21: table in Step 19 as proposed (100 barang, pemilik saja, asisten 50/bulan, QRIS gratis; Kasir/WhatsApp/staf berbayar; 300 pesan/bulan) + yearly Rp 1.990.000.
 8. Legal entity (PT/CV) and PSE registration at Komdigi — **deferred** by the founder 2026-12-21; must be checked before Midtrans production keys for subscriptions, Meta business verification and public launch (20.3/20.4).
 9. ~~Midtrans merchant model~~ — DECIDED 2026-12-21: each store uses its own Midtrans account (ADR-007).
@@ -561,6 +561,8 @@ Rationale: QRIS on the free plan costs Stockbox nothing (store's own Midtrans) a
 - Every mutation adds a line to the changelog below.
 
 ## Changelog
+- 2026-12-21 — Step 5.5: projects `stockbox-umkm-dev/-staging/-prod` provisioned with the idempotent `infra/provision.sh` (gcloud script instead of Terraform: no state backend to look after for three small projects). Dev has its OAuth consent screen (In production, unverified), web client and client secret; home + privacy pages on Firebase Hosting (`infra/deploy-site.mjs`) because Google requires a home page to publish. **Still open:** rotate the dev client secret before Step 7 sign-in is used; consent screen + web client for staging (prod before launch); test Google account and `TEST_GOOGLE_REFRESH_TOKEN` (needs the Step 7 sign-in); Apps Script binding (Step 14); own domain + brand verification before launch.
+- 2026-12-21 — Step 6 merged (PR #2, squash). Billing decision made (open decision 6).
 - 2026-12-21 — Step 6 built: `packages/ui` (TypeScript source, Radix + cva + lucide + sonner + cmdk + react-day-picker + TanStack Virtual) with every components.md component incl. IconButton, PlanCard (DraftActionCard `steps`), EmptyState ghost rows, sidebar parts and Logo; `formatIDR`/`parseIdNumber` (integer rupiah, accepts `12,5rb`); built-in strings via `UiProvider` (id default, en). `/design` living style guide (`?theme=&density=`); 61 Vitest tests incl. axe; Playwright `design-a11y` runs axe (contrast included) in Light/Dark × Touch/Desktop/Compact on desktop + mobile, now in CI. Sidebar runs the same components on preact/compat: 27 KB gz today, 126 KB gz with every component (budget 250). Notes: SyncIndicator kept as a component but TopBar omits it by default (patterns.md removed the global indicator); the mobile card list is not virtualized yet (revisit in Step 11 if stock lists get long).
 - 2026-12-21 — Step 5 merged (PR #1, squash). Founder chose Step 6 next; Step 5.5 waits on the GCP billing-account decision (open decision 6).
 - 2026-12-21 — Founder confirmed the Step 19 plan limits and a yearly price of Rp 1.990.000 per toko.

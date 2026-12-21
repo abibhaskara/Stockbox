@@ -27,6 +27,7 @@ firebase emulators:exec --project demo-stockbox --only firestore "echo ok"
 | `packages/tokens`   | `tokens.json` → `dist/tokens.css` (Tailwind theme, light/dark, densities)            |
 | `packages/flags`    | feature flags & kill switches (fail closed)                                          |
 | `packages/config`   | shared tsconfig + ESLint                                                             |
+| `infra`             | GCP/Firebase setup script, project ids, consent-screen pages; see `docs/env.md`      |
 
 ## Invariants (check after every change — full text in the plan §0)
 

@@ -1,0 +1,49 @@
+body {
+  margin: 0;
+  font:
+    16px/1.65 system-ui,
+    sans-serif;
+  color: #1f2d27;
+  background: #fff;
+}
+main {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 48px 20px 64px;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 700;
+  font-size: 20px;
+  color: #104c29;
+  text-decoration: none;
+}
+.brand img {
+  width: 32px;
+  height: 32px;
+}
+h1 {
+  font-size: 30px;
+  line-height: 1.25;
+  margin: 40px 0 12px;
+  color: #104c29;
+}
+h2 {
+  font-size: 19px;
+  margin: 32px 0 6px;
+}
+a {
+  color: #0f624a;
+}
+a:focus-visible {
+  outline: 2px solid #0f624a;
+  outline-offset: 3px;
+}
+footer {
+  margin-top: 48px;
+  padding-top: 16px;
+  border-top: 1px solid #d5e5dd;
+  font-size: 14px;
+}
