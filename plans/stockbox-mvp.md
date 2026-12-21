@@ -310,7 +310,7 @@ firebase emulators:exec --only firestore "echo ok"
 **Exit criteria:** every component in components.md exists with tests; sidebar bundle including ui < 250 KB gzipped.
 **Rollback:** revert PR.
 
-### Step 7 — Auth, Google OAuth & account model `[~]` *(2026-12-21: PR #4; real Google sign-in on dev works)*
+### Step 7 — Auth, Google OAuth & account model `[x]` *(done 2026-12-21, PR #4 merged; real Google sign-in on dev works)*
 **Model:** strongest · **Depends on:** 5.5 · **Parallel with:** 6 · **Branch:** `step-07-auth`
 
 **Context brief:** Users sign in with Google. We need (1) Firebase Auth identity, (2) Google OAuth with scope `drive.file` (+ `openid email profile`) and an **offline refresh token** for server-side Sheets access (ADR-002), stored encrypted with Cloud KMS — never in Firestore plaintext, never sent to the client. Firestore holds metadata only (ADR-001). Project ids and OAuth client ids are in `docs/env.md` (Step 5.5). **One consent prompt only:** a single server-side authorization-code flow, after which the function mints a Firebase **custom token** — do not also use Firebase's Google sign-in popup.
@@ -326,7 +326,7 @@ firebase emulators:exec --only firestore "echo ok"
 **Exit criteria:** rules tests cover allow+deny for every collection; refresh token encrypted at rest; revocation path tested.
 **Rollback:** revert PR; delete test Firestore data.
 
-### Step 8 — Database builder (template → spreadsheet) `[ ]`
+### Step 8 — Database builder (template → spreadsheet) `[~]` *(2026-12-21: first slice on `step-08-db-builder`, see changelog)*
 **Model:** strongest · **Depends on:** 3, 6, 7 · **Branch:** `step-08-db-builder`
 
 **Context brief:** The "one-click" core promise. From a template, create a new spreadsheet in the user's Drive matching `docs/architecture/sheet-contract.md` exactly: tabs, headers (localized), DeveloperMetadata tags, data validation, protected ranges, formulas, `Dashboard` tab, `_meta`, `_config`, `_audit`. One account may build many databases.
@@ -342,7 +342,7 @@ firebase emulators:exec --only firestore "echo ok"
 **Exit criteria:** database created in < 10 s; build uses ≤ 3 Sheets API write calls; tamper test (delete a column) → repair restores it.
 **Rollback:** revert PR; test spreadsheets deleted via cleanup script.
 
-### Step 9 — Sheets data-access layer `[ ]`
+### Step 9 — Sheets data-access layer `[~]` *(2026-12-21: first slice on `step-08-db-builder`, see changelog)*
 **Model:** strongest · **Depends on:** 8 · **Branch:** `step-09-data-layer`
 
 **Context brief:** A typed repository over the sheet contract used by Cloud Functions (and, in a slimmed form, by the sidebar's Apps Script). It must handle quotas, concurrency, manual user edits, and audit logging.
@@ -370,7 +370,7 @@ firebase emulators:exec --only firestore "echo ok"
 **Exit criteria (all three):** all master-data screens work at 360px and desktop; `pnpm --filter web i18n:check` reports no missing keys.
 **Rollback:** revert the sub-step PR.
 
-### Step 11 — Inventory ledger `[ ]`
+### Step 11 — Inventory ledger `[~]` *(2026-12-21: first slice on `step-08-db-builder`, see changelog)*
 **Model:** default · **Depends on:** 10.3 · **Branch:** `step-11-inventory`
 
 **Context brief:** Stock is an **append-only ledger** (`StockMovement` tab: type IN/OUT/ADJUST/SALE/PURCHASE, qty, unit cost, ref doc). Stock-on-hand = sum of movements per product (formula in `Stok` tab for sheet users + server computation). Low-stock threshold per product.
@@ -434,7 +434,7 @@ firebase emulators:exec --only firestore "echo ok"
 **Exit criteria:** reports match between web and sheet tabs on fixtures.
 **Rollback:** revert PR.
 
-### Step 14 — Google Sheets sidebar add-on `[ ]`
+### Step 14 — Google Sheets sidebar add-on `[~]` *(2026-12-21: first slice on `step-08-db-builder`, see changelog)*
 **Model:** default · **Depends on:** 6, 9, 11, 12a · **Parallel with:** 12b, 13 · **Branch:** `step-14-sidebar`
 
 **Context brief:** Editor Add-on (ADR-004), Apps Script project bound to the same GCP project as the web app (Step 5.5, `docs/env.md`). Menu `Extensions → Stockbox → Buka`. Sidebar (300px) shows: database status (schema ok / needs repair), quick actions (stock in/out, quick sale), product lookup, Gemini chat (wired in 16.4), link "Buka di web". Uses compact `@stockbox/ui` via Preact. **Reads** the active sheet locally via `google.script.run`; **writes** only via `UrlFetchApp` → Functions API with `ScriptApp.getIdentityToken()` (Invariant 8). The add-on loads on any spreadsheet: detect non-Stockbox sheets via `_meta` and show a "Buat database Stockbox" CTA instead.
@@ -561,6 +561,8 @@ Rationale: QRIS on the free plan costs Stockbox nothing (store's own Midtrans) a
 - Every mutation adds a line to the changelog below.
 
 ## Changelog
+- 2026-12-21 — Step 8 continued: first product saved from the sidebar in real Google Sheets (dev, add-on client id registered). Built **Cek data / Perbaiki** (S09, sidebar): `checkFile` / `repairFile` in `packages/sheets-repo` find missing tabs, columns and broken formulas and put them back in one batch; values the app wrote are refilled from `_audit`; rows are never removed; a deleted `id` column is refused (restore through version history). API: `POST /stores/{id}/check` and `/repair` (owner and admin). Proven on real Google Sheets with `pnpm --filter @stockbox/sheets-repo test:real` (temporary files, `drive.file` token of the dev web client; retail = deleted columns, fnb = deleted tabs; builds in < 10 s). It found what the fake could not: formulas are read in the language the file has when a request arrives, inserted columns copy their neighbour's checkboxes, and formulas do not reconnect to a rebuilt tab. Limits: a deleted `_meta` tab hides the store id from the sidebar; text typed into a calculated column is not detected. Still open in Step 8: `migrateDatabase`, sample data, Picker import, nightly run of `test:real` (needs the test Google account), web store switcher.
+- 2026-12-21 — (founder: "tuntaskan hingga bisa jalan extension di Google Sheet"): thin slice across Steps 8, 9, 11 and 14, ahead of order. Built: create store (web) → file from template → sidebar shows stock, adds products, records stock in/out through the API with `_audit` rows. Still open in those steps: migrate/repair and Picker import, sample data, real-API contract test (8); Cloud Tasks queue, a Firestore lock per store is used for now (9); web stock screens, adjust, moving average, reversing entries (11); `onEdit` audit trigger, remaining sidebar screens, Marketplace listing (14).
 - 2026-12-21 — Step 7 built: `functions` API (`/auth/google/start`, `/auth/google/callback`, `/auth/session`, `/account/delete`), Firestore rules with allow+deny tests, revocation handling, web sign-in, explainer, account and delete-account pages. Choices: uid = `google_<sub>`; usage path is `usage/{uid}/months/{yyyymm}` (Firestore needs an even number of segments); cashier PIN hashes must sit in a subcollection of `members/{uid}` without a rule; permission is asked again only when no stored token exists. **Follow-ups:** Step 17 adds email/WhatsApp notice for `needsReauth` (web banner today) and WhatsApp unlinking to `Accounts.deleteAccount`. Dev backend deployed with `infra/deploy-backend.sh` (gcloud, because `firebase deploy` cannot install workspace packages); client secret rotated; first real sign-in done, refresh token stored as KMS ciphertext.
 - 2026-12-21 — Step 5.5: projects `stockbox-umkm-dev/-staging/-prod` provisioned with the idempotent `infra/provision.sh` (gcloud script instead of Terraform: no state backend to look after for three small projects). Dev has its OAuth consent screen (In production, unverified), web client and client secret; home + privacy pages on Firebase Hosting (`infra/deploy-site.mjs`) because Google requires a home page to publish. **Still open:** rotate the dev client secret before Step 7 sign-in is used; consent screen + web client for staging (prod before launch); test Google account and `TEST_GOOGLE_REFRESH_TOKEN` (needs the Step 7 sign-in); Apps Script binding (Step 14); own domain + brand verification before launch.
 - 2026-12-21 — Step 6 merged (PR #2, squash). Billing decision made (open decision 6).

@@ -19,6 +19,7 @@ test('from the home page to the dashboard, with the account always visible', asy
   const email = newEmail();
   await page.goto('/');
   await page.getByRole('link', { name: 'Masuk dengan Google' }).click();
+  await expect(page).toHaveURL(/\/masuk$/); // both pages have a link with this name
   await page.getByRole('link', { name: 'Masuk dengan Google' }).click();
   await expect(page.getByRole('heading', { level: 1 })).toContainText('hanya membuka file');
   await page.getByRole('link', { name: 'Lanjut ke Google' }).click();
@@ -82,4 +83,23 @@ test('sign-in pages have no serious accessibility problems', async ({ page }) =>
   await page.goto('/akun?hapus=1');
   await expect(page.getByRole('dialog')).toBeVisible();
   await check();
+});
+
+test('create a store: name and type, then a link to the file', async ({ page }) => {
+  await signIn(page, newEmail());
+  await page.getByRole('link', { name: 'Buat toko' }).click();
+  await page.getByRole('button', { name: 'Buat toko' }).click();
+  await expect(page.getByText('Isi nama toko dulu')).toBeVisible();
+  await page.getByRole('radio', { name: /Makanan & minuman/ }).check();
+  await page.getByLabel('Nama toko').fill('Toko Kopi Sari');
+  const { violations } = await new AxeBuilder({ page }).analyze();
+  expect(violations.filter((v) => v.impact === 'serious' || v.impact === 'critical')).toEqual([]);
+  await page.getByRole('button', { name: 'Buat toko' }).click();
+  await expect(page.getByRole('heading', { name: 'Toko Anda siap' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Buka di Google Sheets' })).toHaveAttribute(
+    'href',
+    /docs\.google\.com\/spreadsheets\/d\/fake-/,
+  );
+  await page.getByRole('link', { name: 'Ke Beranda' }).click();
+  await expect(page.getByText('Toko Kopi Sari')).toBeVisible();
 });

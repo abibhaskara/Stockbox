@@ -3,6 +3,7 @@
 import { createHash, randomUUID } from 'node:crypto';
 import { createServer } from 'node:http';
 import { pathToFileURL } from 'node:url';
+import { createFakeSheets } from '@stockbox/sheets-repo/fake';
 
 const DRIVE = 'https://www.googleapis.com/auth/drive.file';
 const escape = (s) => s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -12,6 +13,7 @@ export function createFakeGoogle() {
   /** refresh token → sub. Deleting an entry is what "revoked" means. */
   const grants = new Map();
   const consented = new Set();
+  const sheets = createFakeSheets();
   /** Requests seen by /revoke, and a switch to make it fail. */
   const state = { revoked: [], failRevoke: false };
 
@@ -109,10 +111,12 @@ export function createFakeGoogle() {
       else back.searchParams.set('error', 'access_denied');
       return res.writeHead(302, { Location: back.toString() }).end();
     }
-    return json([404, { error: 'not_found' }]);
+    const answer = sheets.handle(req.method, url.pathname, body ? JSON.parse(body) : undefined);
+    if (answer?.[0] === 204) return res.writeHead(204).end();
+    return json(answer ?? [404, { error: 'not_found' }]);
   });
 
-  return { server, grants, state, allow };
+  return { server, grants, state, sheets, allow };
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

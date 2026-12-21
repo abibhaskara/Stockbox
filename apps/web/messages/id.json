@@ -49,9 +49,8 @@
     "greeting": "Halo, {name}",
     "noStore": "Belum ada toko",
     "emptyTitle": "Belum ada toko",
-    "emptyBody": "Sebentar lagi Anda bisa membuat toko pertama di sini.",
+    "emptyBody": "Buat toko pertama Anda. Hanya butuh nama dan jenis usaha.",
     "createStore": "Buat toko",
-    "soon": "Segera hadir",
     "stores": "Toko Anda",
     "loadFailed": "Daftar toko belum bisa dibuka. Data Anda aman. Muat ulang halaman ini.",
     "reauthTitle": "Pemilik perlu masuk lagi",
@@ -78,5 +77,27 @@
     "deleteFailed": "Akun belum terhapus semuanya. Coba lagi sebentar lagi.",
     "deleted": "Akun Anda sudah dihapus",
     "deletedBody": "File Google Sheets Anda tetap ada di Google Drive."
+  },
+  "newStore": {
+    "title": "Buat toko",
+    "body": "Kami buatkan file Google Sheets untuk toko Anda. File itu milik Anda.",
+    "kind": "Jenis usaha",
+    "retail": "Toko atau warung",
+    "retailHint": "Barang jadi, dijual satuan",
+    "fnb": "Makanan & minuman",
+    "fnbHint": "Ada bahan dan resep menu",
+    "blank": "Lainnya",
+    "blankHint": "Mulai dari kosong",
+    "name": "Nama toko",
+    "namePlaceholder": "Contoh: Toko Kopi Sari",
+    "nameMissing": "Isi nama toko dulu",
+    "create": "Buat toko",
+    "working": "Membuat file toko di Google Drive Anda. Biasanya kurang dari 10 detik.",
+    "failed": "File toko belum jadi. Tidak ada yang tersimpan. Coba lagi sebentar lagi.",
+    "needsReauth": "Izin Google sudah tidak berlaku. Masuk lagi, lalu buat toko.",
+    "doneTitle": "Toko Anda siap",
+    "doneBody": "File “{name}” sudah ada di Google Drive Anda.",
+    "openSheet": "Buka di Google Sheets",
+    "toHome": "Ke Beranda"
   }
 }

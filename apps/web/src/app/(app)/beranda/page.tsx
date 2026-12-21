@@ -2,16 +2,19 @@
 
 import { Alert, Button, Card, CardContent, EmptyState, Spinner } from '@stockbox/ui';
 import { collection, onSnapshot, query, where } from 'firebase/firestore';
-import { Store } from 'lucide-react';
+import { ExternalLink, Store } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { useSession } from '@/components/session';
 import { firebase } from '@/lib/firebase';
+import { sheetUrl } from '@/lib/paths';
 
-type StoreRow = { id: string; name: string };
+type StoreRow = { id: string; name: string; spreadsheetId: string };
 
 export default function DashboardPage() {
   const t = useTranslations('dashboard');
+  const tStore = useTranslations('newStore');
   const { user } = useSession();
   const [stores, setStores] = useState<StoreRow[] | 'failed'>();
 
@@ -19,7 +22,14 @@ export default function DashboardPage() {
     () =>
       onSnapshot(
         query(collection(firebase().db, 'databases'), where('ownerUid', '==', user.uid)),
-        (snap) => setStores(snap.docs.map((d) => ({ id: d.id, name: String(d.get('name')) }))),
+        (snap) =>
+          setStores(
+            snap.docs.map((d) => ({
+              id: d.id,
+              name: String(d.get('name')),
+              spreadsheetId: String(d.get('spreadsheetId')),
+            })),
+          ),
         () => setStores('failed'),
       ),
     [user.uid],
@@ -40,17 +50,30 @@ export default function DashboardPage() {
           title={t('emptyTitle')}
           description={t('emptyBody')}
           action={
-            <Button disabled>
-              {t('createStore')} · {t('soon')}
+            <Button asChild>
+              <Link href="/toko/baru">{t('createStore')}</Link>
             </Button>
           }
         />
       ) : (
         <section className="flex flex-col gap-3">
-          <h2 className="text-h2">{t('stores')}</h2>
+          <div className="flex items-center justify-between gap-4">
+            <h2 className="text-h2">{t('stores')}</h2>
+            <Button asChild variant="outline">
+              <Link href="/toko/baru">{t('createStore')}</Link>
+            </Button>
+          </div>
           {stores.map((store) => (
             <Card key={store.id}>
-              <CardContent>{store.name}</CardContent>
+              <CardContent className="flex flex-wrap items-center justify-between gap-3">
+                <span className="text-label font-semibold">{store.name}</span>
+                <Button asChild variant="secondary">
+                  <a href={sheetUrl(store.spreadsheetId)} target="_blank" rel="noreferrer">
+                    {tStore('openSheet')}
+                    <ExternalLink aria-hidden />
+                  </a>
+                </Button>
+              </CardContent>
             </Card>
           ))}
         </section>

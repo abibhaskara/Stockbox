@@ -17,17 +17,18 @@ pnpm test:emulator                          # Firestore rules + sign-in API on t
 
 ## Layout
 
-| Path                | What                                                                                 |
-| ------------------- | ------------------------------------------------------------------------------------ |
-| `apps/web`          | Next.js App Router + Tailwind v4 + next-intl (`id` default, `en`)                    |
-| `apps/sidebar`      | Google Sheets Editor Add-on: Vite + Preact, one inlined HTML + Apps Script `server/` |
-| `apps/kasir`        | Cashier tablet PWA (Vite + React), Step 12c                                          |
-| `functions`         | Firebase Cloud Functions v2, bundled with esbuild (workspace packages are inlined)   |
-| `packages/contract` | zod schemas generated from the sheet contract — **never edit `src/generated`**       |
-| `packages/tokens`   | `tokens.json` → `dist/tokens.css` (Tailwind theme, light/dark, densities)            |
-| `packages/flags`    | feature flags & kill switches (fail closed)                                          |
-| `packages/config`   | shared tsconfig + ESLint                                                             |
-| `infra`             | GCP/Firebase setup script, project ids, consent-screen pages; see `docs/env.md`      |
+| Path                   | What                                                                                  |
+| ---------------------- | ------------------------------------------------------------------------------------- |
+| `apps/web`             | Next.js App Router + Tailwind v4 + next-intl (`id` default, `en`)                     |
+| `apps/sidebar`         | Google Sheets Editor Add-on: Vite + Preact, one inlined HTML + Apps Script `server/`  |
+| `apps/kasir`           | Cashier tablet PWA (Vite + React), Step 12c                                           |
+| `functions`            | Firebase Cloud Functions v2, bundled with esbuild (workspace packages are inlined)    |
+| `packages/contract`    | zod schemas generated from the sheet contract — **never edit `src/generated`**        |
+| `packages/sheets-repo` | store file in Google Sheets: template, reads/writes by column mark, audit chain, fake |
+| `packages/tokens`      | `tokens.json` → `dist/tokens.css` (Tailwind theme, light/dark, densities)             |
+| `packages/flags`       | feature flags & kill switches (fail closed)                                           |
+| `packages/config`      | shared tsconfig + ESLint                                                              |
+| `infra`                | GCP/Firebase setup script, project ids, consent-screen pages; see `docs/env.md`       |
 
 ## Invariants (check after every change — full text in the plan §0)
 

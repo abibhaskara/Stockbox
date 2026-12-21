@@ -1,14 +1,17 @@
 import { deleteApp, initializeApp, type App } from 'firebase-admin/app';
 import { getAuth, type Auth } from 'firebase-admin/auth';
 import { getFirestore, type Firestore } from 'firebase-admin/firestore';
+import { firstBrokenLink, StoreFile, httpSheetsClient, type AuditRow } from '@stockbox/sheets-repo';
 import type { AddressInfo } from 'node:net';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { Accounts, NeedsReauthError } from '../src/accounts/accounts';
 import { createApi } from '../src/api';
 import { loadConfig, type AppConfig } from '../src/config';
+import { addonTokenVerifier } from '../src/google/addon-token';
 import { localCipher } from '../src/google/cloud';
 import { GoogleOAuth } from '../src/google/oauth';
 import type { ApiResponse } from '../src/lib/http';
+import { Stores } from '../src/stores/stores';
 import { createFakeGoogle } from './fake-google.mjs';
 
 // The Auth emulator signs tokens for the project it was started with.
@@ -35,6 +38,7 @@ beforeAll(async () => {
   app = initializeApp({ projectId: PROJECT }, 'api-test');
   auth = getAuth(app);
   db = getFirestore(app);
+  db.settings({ ignoreUndefinedProperties: true });
   const oauth = new GoogleOAuth(config, async () => 'fake-client-secret');
   accounts = new Accounts({ auth, db, oauth, cipher: localCipher() });
   handle = createApi({
@@ -42,6 +46,8 @@ beforeAll(async () => {
     auth,
     accounts,
     oauth,
+    stores: new Stores({ db, accounts, config }),
+    verifyAddonToken: addonTokenVerifier(config),
     logError: (message, details) => logs.push({ message, details }),
   });
 });
@@ -264,10 +270,232 @@ describe('delete my account', () => {
       auth: {
         verifyIdToken: async () => ({ uid, auth_time: Date.now() / 1000 - 3600 }),
       } as unknown as Auth,
+      stores: undefined as unknown as Stores,
+      verifyAddonToken: async () => '',
       logError: () => {},
     });
     const res = await old({ method: 'POST', path: '/account/delete', query: {}, headers });
     expect(res).toMatchObject({ status: 403, body: { error: 'recent_sign_in_required' } });
     expect((await db.doc(`users/${uid}`).get()).exists).toBe(true);
+  });
+});
+
+describe('stores', () => {
+  const send = (path: string, body: unknown, headers: Record<string, string>) =>
+    handle({ method: 'POST', path, query: {}, headers, body });
+  let taps = 0;
+  const key = () => `request-${++taps}-${Date.now()}`;
+
+  async function owner() {
+    await signIn();
+    const uid = await uidOf();
+    return { uid, headers: { authorization: `Bearer ${await idTokenFor(uid)}` } };
+  }
+  async function store() {
+    const who = await owner();
+    const res = await send('/stores', { name: 'Toko Uji', template: 'retail' }, who.headers);
+    expect(res.status).toBe(201);
+    const { storeId, spreadsheetId } = res.body as { storeId: string; spreadsheetId: string };
+    const file = () =>
+      new StoreFile(
+        httpSheetsClient({ accessToken: async () => 'x', sheetsUrl: config.sheetsUrl! }),
+        spreadsheetId,
+      );
+    const sidebar = {
+      'x-stockbox-surface': 'sidebar',
+      authorization: `Bearer ${JSON.stringify({ aud: 'fake-addon-client', sub: who.uid.replace('google_', '') })}`,
+    };
+    return { ...who, storeId, spreadsheetId, file, sidebar };
+  }
+  const audit = async (file: StoreFile) =>
+    (await file.read('_audit')).rows as unknown as AuditRow[];
+  const beras = { name: 'Beras', unit: 'kg', price: 15000, cost: 12000, minStock: 5 };
+
+  it('builds the file, registers it, and starts the audit chain', async () => {
+    const s = await store();
+    const doc = (await db.doc(`databases/${s.storeId}`).get()).data()!;
+    expect(doc).toMatchObject({
+      ownerUid: s.uid,
+      spreadsheetId: s.spreadsheetId,
+      template: 'retail',
+    });
+    expect((await db.doc(`databases/${s.storeId}/members/${s.uid}`).get()).get('role')).toBe(
+      'pemilik',
+    );
+    const rows = await audit(s.file());
+    expect(firstBrokenLink(rows)).toBe(-1);
+    expect(rows.at(-1)!.hash).toBe(doc.auditHead);
+  });
+
+  it('removes the half-built file when building fails', async () => {
+    const { headers } = await owner();
+    const before = google.sheets.files.size;
+    // create works, the big write is refused
+    const original = google.sheets.handle;
+    google.sheets.handle = (m, p, b) =>
+      p.endsWith(':batchUpdate') ? [400, { error: {} }] : original(m, p, b);
+    const res = await send('/stores', { name: 'Gagal', template: 'blank' }, headers);
+    google.sheets.handle = original;
+    expect(res.status).toBe(500);
+    expect(google.sheets.files.size).toBe(before);
+  });
+
+  it('records a product and stock moves from the sidebar, with an unbroken audit chain', async () => {
+    const s = await store();
+    const created = await send(
+      `/stores/${s.storeId}/products`,
+      { ...beras, key: key(), initialStock: 10 },
+      s.sidebar,
+    );
+    expect(created.status).toBe(201);
+    const { productId } = created.body as { productId: string };
+    const move = (body: object) =>
+      send(`/stores/${s.storeId}/stock`, { key: key(), productId, ...body }, s.sidebar);
+    expect((await move({ direction: 'in', qty: 2.5 })).status).toBe(200);
+    expect((await move({ direction: 'out', qty: 1, reason: 'Hilang' })).status).toBe(200);
+    expect((await move({ direction: 'out', qty: 1 })).status).toBe(400);
+    expect((await move({ direction: 'in', qty: -3 })).status).toBe(400);
+
+    const ledger = (await s.file().read('stock_movements')).rows;
+    expect(ledger.map((r) => [r.type, r.qty, r.surface])).toEqual([
+      ['Awal', 10, 'sidebar'],
+      ['Barang datang', 2.5, 'sidebar'],
+      ['Keluar', -1, 'sidebar'],
+    ]);
+    const rows = await audit(s.file());
+    expect(rows.map((r) => r.action)).toEqual([
+      'store.create',
+      'product.create',
+      'stock.initial',
+      'stock.in',
+      'stock.out',
+    ]);
+    expect(firstBrokenLink(rows)).toBe(-1);
+    const doc = await db.doc(`databases/${s.storeId}`).get();
+    expect(doc.get('auditHead')).toBe(rows.at(-1)!.hash);
+    // Invariant 2: nothing about the goods in Firestore.
+    const lock = await db.doc(`databases/${s.storeId}/private/writer`).get();
+    expect(JSON.stringify([doc.data(), lock.data()])).not.toMatch(/Beras|15000|brg_/);
+  });
+
+  it('finds a deleted column, puts it back with its values, and records the repair', async () => {
+    const s = await store();
+    const path = `/stores/${s.storeId}`;
+    await send(`${path}/products`, { ...beras, key: key(), initialStock: 10 }, s.sidebar);
+    const none = await send(`${path}/repair`, { key: key() }, s.sidebar);
+    expect(none).toMatchObject({ status: 200, body: { repaired: [] } });
+
+    const { sheetId, columns } = (await s.file().layout()).get('stock_movements')!;
+    google.sheets.deleteColumn(s.spreadsheetId, sheetId, columns.get('qty')!);
+    const found = [{ kind: 'column', tab: 'Riwayat Stok', column: 'Jumlah' }];
+    expect((await send(`${path}/check`, {}, s.sidebar)).body).toEqual({ problems: found });
+    const member = db.doc(`databases/${s.storeId}/members/${s.uid}`);
+    await member.update({ role: 'staf' });
+    expect((await send(`${path}/repair`, { key: key() }, s.sidebar)).status).toBe(403);
+    await member.update({ role: 'pemilik' });
+    const res = await send(`${path}/repair`, { key: key() }, s.sidebar);
+    expect(res).toMatchObject({ status: 200, body: { repaired: found } });
+    expect((await send(`${path}/check`, {}, s.sidebar)).body).toEqual({ problems: [] });
+    expect((await s.file().read('stock_movements')).rows[0]!.qty).toBe(10);
+
+    const rows = await audit(s.file());
+    expect(rows.map((r) => r.action)).toEqual([
+      'store.create',
+      'product.create',
+      'stock.initial',
+      'store.repair',
+    ]);
+    expect(firstBrokenLink(rows)).toBe(-1);
+
+    google.sheets.deleteColumn(s.spreadsheetId, sheetId, columns.get('id')!);
+    const refused = await send(`${path}/repair`, { key: key() }, s.sidebar);
+    expect(refused).toMatchObject({ status: 409, body: { error: 'ids_missing' } });
+  });
+
+  it('keeps ten simultaneous moves in one chain, and a repeated tap counts once', async () => {
+    const s = await store();
+    const { productId } = (
+      await send(`/stores/${s.storeId}/products`, { ...beras, key: key() }, s.headers)
+    ).body as { productId: string };
+    const same = key();
+    const bodies = [
+      ...Array.from({ length: 8 }, () => ({ key: key() })),
+      { key: same },
+      { key: same },
+    ];
+    const results = await Promise.all(
+      bodies.map((b) =>
+        send(`/stores/${s.storeId}/stock`, { ...b, productId, direction: 'in', qty: 1 }, s.headers),
+      ),
+    );
+    expect(results.map((r) => r.status)).toEqual(Array(10).fill(200));
+    expect((await s.file().read('stock_movements')).rows).toHaveLength(9);
+    expect(firstBrokenLink(await audit(s.file()))).toBe(-1);
+  }, 30_000);
+
+  it('continues the chain after a write whose answer was lost', async () => {
+    const s = await store();
+    const original = google.sheets.handle;
+    google.sheets.handle = (m, p, b) => {
+      const answer = original(m, p, b);
+      return p.endsWith(':batchUpdate') ? [502, {}] : answer; // done, but we never hear it
+    };
+    const lost = await send(`/stores/${s.storeId}/products`, { ...beras, key: key() }, s.headers);
+    google.sheets.handle = original;
+    expect(lost.status).toBe(500);
+    const gula = { ...beras, name: 'Gula', key: key() };
+    expect((await send(`/stores/${s.storeId}/products`, gula, s.headers)).status).toBe(201);
+    const rows = await audit(s.file());
+    expect(rows).toHaveLength(3);
+    expect(firstBrokenLink(rows)).toBe(-1);
+  });
+
+  it('refuses a second product with the same name', async () => {
+    const s = await store();
+    const path = `/stores/${s.storeId}/products`;
+    await send(path, { ...beras, key: key() }, s.headers);
+    const again = await send(path, { ...beras, name: ' beras', key: key() }, s.headers);
+    expect(again).toMatchObject({ status: 409, body: { error: 'name_taken' } });
+  });
+
+  it('keeps strangers out and staff within their role', async () => {
+    const s = await store();
+    email = `lain-${email}`;
+    const other = await owner();
+    const add = (headers: Record<string, string>) =>
+      send(`/stores/${s.storeId}/products`, { ...beras, key: key() }, headers);
+    expect(await add(other.headers)).toMatchObject({ status: 404 });
+    await db
+      .doc(`databases/${s.storeId}/members/${other.uid}`)
+      .set({ uid: other.uid, role: 'staf' });
+    expect(await add(other.headers)).toMatchObject({ status: 403 });
+    expect(await add({})).toMatchObject({ status: 401 });
+  });
+
+  it('refuses sidebar tokens from another app or for people without an account', async () => {
+    const s = await store();
+    const as = (token: object) => ({
+      'x-stockbox-surface': 'sidebar',
+      authorization: `Bearer ${JSON.stringify(token)}`,
+    });
+    const add = (headers: Record<string, string>) =>
+      send(`/stores/${s.storeId}/products`, { ...beras, key: key() }, headers);
+    const sub = s.uid.replace('google_', '');
+    expect(await add(as({ aud: 'someone-else', sub }))).toMatchObject({
+      status: 401,
+      body: { error: 'not_signed_in' },
+    });
+    expect(await add(as({ aud: 'fake-addon-client', sub: 'nobody' }))).toMatchObject({
+      status: 401,
+      body: { error: 'no_account' },
+    });
+  });
+
+  it('asks the owner to sign in again when Google access is gone', async () => {
+    const s = await store();
+    google.grants.clear();
+    const res = await send(`/stores/${s.storeId}/products`, { ...beras, key: key() }, s.sidebar);
+    expect(res).toMatchObject({ status: 409, body: { error: 'needs_reauth' } });
+    expect((await db.doc(`databases/${s.storeId}`).get()).get('needsReauth')).toBe(true);
   });
 });
