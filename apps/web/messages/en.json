@@ -95,7 +95,9 @@
     "doneTitle": "Your store is ready",
     "doneBody": "The file “{name}” is in your Google Drive.",
     "openSheet": "Open in Google Sheets",
-    "toHome": "Go to Home"
+    "toHome": "Go to Home",
+    "withSamples": "Add example products",
+    "withSamplesHint": "A few products to try things out. Remove them in one click."
   },
   "stores": {
     "title": "Your stores",
@@ -116,5 +118,18 @@
       "kasir": "Cashier",
       "lihat": "View only"
     }
+  },
+  "samples": {
+    "title": "This store has example products",
+    "body": "Products marked “(contoh)” are only for trying things out. Remove them when you are ready to add your own.",
+    "remove": "Remove examples",
+    "confirmTitle": "Remove the examples?",
+    "confirmBody": "Example products and their stock records are removed from the store file. Your own products, and examples you changed, stay.",
+    "confirm": "Remove",
+    "cancel": "Cancel",
+    "removed": "The examples are removed",
+    "kept": "{count} example products that were changed or are still in use stay.",
+    "failed": "The examples were not removed yet. Try again in a moment.",
+    "needsReauth": "The owner needs to sign in to Stockbox again. Store data is safe."
   }
 }

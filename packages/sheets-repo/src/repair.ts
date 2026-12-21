@@ -81,7 +81,8 @@ export const checkFile = async (client: SheetsClient, file: StoreFile, template:
 async function history(file: StoreFile): Promise<Map<string, Map<string, Row>>> {
   const found = new Map<string, Map<string, Row>>();
   if (!(await file.layout()).has('_audit')) return found;
-  for (const { tab, row_id: id, after } of (await file.read('_audit')).rows) {
+  for (const { tab, row_id: id, before, after } of (await file.read('_audit')).rows) {
+    if (tab && id && before && !after) found.get(String(tab))?.delete(String(id)); // removed on purpose
     if (!tab || !id || !after) continue;
     try {
       const row = JSON.parse(String(after)) as Row;

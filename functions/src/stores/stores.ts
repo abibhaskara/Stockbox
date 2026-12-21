@@ -8,9 +8,13 @@ import {
   DamagedFileError,
   GENESIS,
   httpSheetsClient,
+  insertSamples,
   newId,
   nowIso,
+  removeSamples,
   repairFile,
+  SAMPLE_ACTION,
+  sampleRows,
   SheetsError,
   StoreFile,
   type AuditEntry,
@@ -41,7 +45,11 @@ const key = z.string().regex(/^[\w-]{8,64}$/);
 const quantity = z.number().positive().max(LIMIT);
 const rupiah = z.int().min(0).max(LIMIT);
 
-const createStoreInput = z.object({ name: label, template: z.enum(TEMPLATE_KEYS) });
+const createStoreInput = z.object({
+  name: label,
+  template: z.enum(TEMPLATE_KEYS),
+  withSamples: z.boolean().default(false),
+});
 const createProductInput = z.object({
   key,
   name: label,
@@ -51,7 +59,7 @@ const createProductInput = z.object({
   minStock: quantity.optional(),
   initialStock: quantity.optional(),
 });
-const repairInput = z.object({ key });
+const keyInput = z.object({ key });
 const moveStockInput = z
   .object({
     key,
@@ -101,7 +109,7 @@ export class Stores {
 
   /** Builds the owner's file from a template and registers it. */
   async create(actor: Actor, input: unknown) {
-    const { name, template } = parse(createStoreInput, input);
+    const { name, template, withSamples } = parse(createStoreInput, input);
     const storeId = newId('db');
     const at = nowIso();
     const client = this.client(actor.uid);
@@ -117,18 +125,31 @@ export class Stores {
       try {
         const file = new StoreFile(client, spreadsheetId);
         await file.write(requests);
-        const [first] = chain(GENESIS, [
+        const samples = withSamples
+          ? sampleRows(template, { at, by: actor.name, surface: actor.surface })
+          : [];
+        const entry = { at, actor: actor.name, surface: actor.surface };
+        const audit = chain(GENESIS, [
           {
+            ...entry,
             id: newId(ID_PREFIX._audit),
-            at,
-            actor: actor.name,
-            surface: actor.surface,
             action: 'store.create',
             tab: '_meta',
             row_id: storeId,
           },
+          ...samples.map(({ tab, row }) => ({
+            ...entry,
+            id: newId(ID_PREFIX._audit),
+            action: SAMPLE_ACTION,
+            tab,
+            row_id: String(row.id),
+            after: JSON.stringify(row),
+          })),
         ]);
-        await file.write(await file.append('_audit', [first!]));
+        await file.write([
+          ...(await insertSamples(file, samples)),
+          ...(await file.append('_audit', audit)),
+        ]);
         const batch = this.deps.db.batch();
         batch.set(this.doc(storeId), {
           ownerUid: actor.uid,
@@ -136,7 +157,8 @@ export class Stores {
           name,
           template,
           schemaVersion: 1,
-          auditHead: first!.hash,
+          auditHead: audit.at(-1)!.hash,
+          hasSamples: samples.length > 0,
           needsReauth: false,
           createdAt: FieldValue.serverTimestamp(),
         });
@@ -207,6 +229,23 @@ export class Stores {
     return { ok: true };
   }
 
+  /** Clears the example products, once the owner has seen enough. */
+  async removeSamples(actor: Actor, storeId: string, input: unknown) {
+    const { key } = parse(keyInput, input);
+    let kept = 0;
+    await this.write(actor, storeId, 'samples.remove', key, async (file) => {
+      const found = await removeSamples(file);
+      kept = found.kept;
+      return {
+        requests: found.requests,
+        changes: found.removed.map((c) => ({ ...c, action: 'sample.remove', removed: true })),
+      };
+    });
+    // Only hides the button. If this fails, pressing it again finds nothing left and ends here too.
+    await this.doc(storeId).update({ hasSamples: false });
+    return { kept };
+  }
+
   /** What is missing or broken in the file. Changes nothing. */
   async check(actor: Actor, storeId: string) {
     const { client, file, template } = await this.open(actor, storeId, 'store.read');
@@ -217,7 +256,7 @@ export class Stores {
 
   /** Puts back what is missing. Rows are never removed. */
   async repair(actor: Actor, storeId: string, input: unknown) {
-    const { key } = parse(repairInput, input);
+    const { key } = parse(keyInput, input);
     let repaired: Problem[] = [];
     await this.write(
       actor,
@@ -290,7 +329,7 @@ export class Stores {
       store: { client: SheetsClient; template: TemplateKey },
     ) => Promise<{
       requests: SheetsRequest[];
-      changes: { action: string; tab: string; row: Row }[];
+      changes: { action: string; tab: string; row: Row; removed?: boolean }[];
       /** Instead of a plain write. */
       save?: (requests: SheetsRequest[]) => Promise<void>;
     }>,
@@ -305,7 +344,7 @@ export class Stores {
         const at = nowIso();
         const { requests, changes, save } = await prepare(file, at, { client, template });
         if (changes.length === 0) return;
-        const entries = changes.map(({ action, tab, row }): AuditEntry => ({
+        const entries = changes.map(({ action, tab, row, removed }): AuditEntry => ({
           id: newId(ID_PREFIX._audit),
           at,
           actor: actor.name,
@@ -313,7 +352,7 @@ export class Stores {
           action,
           tab,
           row_id: String(row.id),
-          after: JSON.stringify(row),
+          [removed ? 'before' : 'after']: JSON.stringify(row),
         }));
         const audit = chain(head, entries);
         requests.push(...(await file.append('_audit', audit)));

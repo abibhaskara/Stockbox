@@ -19,8 +19,10 @@ export interface TabLayout {
   /** column key → position right now */
   columns: Map<string, number>;
 }
-interface TabData {
+export interface TabData {
   rows: Row[];
+  /** Where each row is right now (0-based). Only for a write that follows immediately. */
+  at: number[];
   /** First free line below everything the owner or the app typed. */
   end: number;
   lines: number;
@@ -76,6 +78,7 @@ export class StoreFile {
     const typed = columns.filter((c) => c.type !== 'bool' && c.type !== 'formula');
     let end = 1;
     const rows: Row[] = [];
+    const at: number[] = [];
     values.forEach((line, i) => {
       if (i === 0) return;
       const cell = (c: SheetColumn) => {
@@ -85,6 +88,7 @@ export class StoreFile {
       };
       if (typed.every((c) => cell(c) === undefined)) return;
       end = i + 1;
+      at.push(i);
       rows.push(
         Object.fromEntries(
           columns.map((c) => {
@@ -95,7 +99,7 @@ export class StoreFile {
         ),
       );
     });
-    return { rows, end, lines: Number(/(\d+)$/.exec(range)?.[1] ?? values.length) };
+    return { rows, at, end, lines: Number(/(\d+)$/.exec(range)?.[1] ?? values.length) };
   }
 
   /** Adds lines at the bottom of an append-only tab (they hold no formulas). */
@@ -124,7 +128,11 @@ export class StoreFile {
    * Adds one line to an editable tab, below the last line in use. `appendCells` cannot be used
    * here: the array formulas would count as content, and their cells must stay empty.
    */
-  async insert(key: TabKey, row: Row, current: TabData): Promise<SheetsRequest[]> {
+  async insert(
+    key: TabKey,
+    row: Row,
+    current: Pick<TabData, 'end' | 'lines'>,
+  ): Promise<SheetsRequest[]> {
     const { layout, columns } = await this.tab(key);
     const requests: SheetsRequest[] = [];
     if (current.end >= current.lines) {

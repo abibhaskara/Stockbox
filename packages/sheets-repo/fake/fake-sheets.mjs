@@ -104,6 +104,11 @@ export function createFakeSheets() {
       for (const line of sheet(sheetId).grid.slice(startRowIndex)) {
         for (let i = startColumnIndex; i < endColumnIndex; i++) if (line) line[i] = valueOf(r.cell);
       }
+    } else if (kind === 'deleteDimension' && r.range.dimension === 'ROWS') {
+      const s = sheet(r.range.sheetId);
+      const count = r.range.endIndex - r.range.startIndex;
+      s.grid.splice(r.range.startIndex, count);
+      s.rowCount -= count;
     } else if (kind === 'addSheet') {
       const p = r.properties;
       const taken = [...file.sheets].some(([id, s]) => id === p.sheetId || s.title === p.title);

@@ -412,6 +412,42 @@ describe('stores', () => {
     expect(refused).toMatchObject({ status: 409, body: { error: 'ids_missing' } });
   });
 
+  it('fills a store with samples and removes them again, except what became real', async () => {
+    const { uid, headers } = await owner();
+    const made = await send(
+      '/stores',
+      { name: 'Contoh', template: 'retail', withSamples: true },
+      headers,
+    );
+    const { storeId, spreadsheetId } = made.body as { storeId: string; spreadsheetId: string };
+    const client = httpSheetsClient({ accessToken: async () => 'x', sheetsUrl: config.sheetsUrl! });
+    const file = () => new StoreFile(client, spreadsheetId);
+    const flag = async () => (await db.doc(`databases/${storeId}`).get()).get('hasSamples');
+    expect(await flag()).toBe(true);
+    const products = (await file().read('products')).rows;
+    expect(products).toHaveLength(4);
+
+    const move = { key: key(), productId: products[0]!.id, direction: 'in', qty: 3 };
+    expect((await send(`/stores/${storeId}/stock`, move, headers)).status).toBe(200);
+    await send(`/stores/${storeId}/products`, { ...beras, key: key(), initialStock: 7 }, headers);
+
+    const path = `/stores/${storeId}/remove-samples`;
+    const member = db.doc(`databases/${storeId}/members/${uid}`);
+    await member.update({ role: 'kasir' });
+    expect((await send(path, { key: key() }, headers)).status).toBe(403);
+    await member.update({ role: 'pemilik' });
+    const body = { key: key() };
+    for (let i = 0; i < 2; i++) {
+      expect((await send(path, body, headers)).status).toBe(200); // twice is harmless
+    }
+    expect(await flag()).toBe(false);
+    expect((await file().read('products')).rows.map((r) => r.name)).toEqual(['Beras']);
+    expect((await file().read('stock_movements')).rows.map((r) => r.qty)).toEqual([7]);
+    const rows = await audit(file());
+    expect(rows.filter((r) => r.action === 'sample.remove')).toHaveLength(4 + 5);
+    expect(firstBrokenLink(rows)).toBe(-1);
+  });
+
   it('keeps ten simultaneous moves in one chain, and a repeated tap counts once', async () => {
     const s = await store();
     const { productId } = (

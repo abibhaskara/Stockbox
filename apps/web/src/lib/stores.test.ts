@@ -7,6 +7,7 @@ const store = (id: string, role = 'pemilik'): StoreSummary => ({
   role,
   spreadsheetId: 'x',
   needsReauth: false,
+  hasSamples: false,
 });
 
 describe('currentStore', () => {

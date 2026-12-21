@@ -80,6 +80,7 @@ export function StoresProvider({ children }: { children: ReactNode }) {
                     name: String(snap.get('name')),
                     spreadsheetId: String(snap.get('spreadsheetId')),
                     needsReauth: snap.get('needsReauth') === true,
+                    hasSamples: snap.get('hasSamples') === true,
                   }
                 : null,
             ),
