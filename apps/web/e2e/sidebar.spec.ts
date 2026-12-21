@@ -96,6 +96,21 @@ test('goods going out need a reason; a failed save keeps the form and its key', 
   expect(moves[0]!.body.key).toBe(moves[1]!.body.key);
 });
 
+test('a lost answer keeps the form as it was, so saving again sends the same', async ({ page }) => {
+  await openSidebar(page, STORE, [{ ok: false, error: 'try_again' }]);
+  await page.getByRole('button', { name: 'Barang datang' }).click();
+  await page.getByRole('button', { name: /Beras/ }).click();
+  await page.getByLabel('Jumlah').fill('2');
+  await page.getByRole('button', { name: 'Simpan' }).click();
+  await expect(page.getByRole('alert')).toBeVisible();
+  await expect(page.getByLabel('Jumlah')).toBeDisabled();
+  await page.getByRole('button', { name: 'Simpan' }).click();
+  await expect(page.getByText('Beras: +2 kg tersimpan')).toBeVisible();
+  const moves = await sent(page);
+  expect(moves).toHaveLength(2);
+  expect(moves[1]).toEqual(moves[0]);
+});
+
 test('adds a product', async ({ page }) => {
   await openSidebar(page, { ...STORE, products: [] });
   await expect(page.getByText('Belum ada barang')).toBeVisible();

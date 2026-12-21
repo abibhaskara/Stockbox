@@ -227,7 +227,7 @@ describe('Select', () => {
         onValueChange={onChange}
       />,
     );
-    await userEvent.click(screen.getByRole('button', { name: 'Gudang' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Gudang: Gudang Utama' }));
     const dialog = screen.getByRole('dialog', { name: 'Pilih gudang' });
     expect(within(dialog).getByRole('radio', { name: 'Gudang Utama' })).toHaveAttribute(
       'aria-checked',

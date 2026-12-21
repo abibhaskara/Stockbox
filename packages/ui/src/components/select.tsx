@@ -106,12 +106,16 @@ function MobileSelect({
   const [open, setOpen] = useState(false);
   const { invalid: _invalid, ...control } = useFieldControl(rest);
   const selected = options.find((o) => o.value === value);
+  const shown = selected?.label ?? placeholder ?? t('select');
+  // A plain button's aria-label hides its text, so the choice has to be in it.
+  const name = rest['aria-label'];
+  const label = name && typeof shown === 'string' ? `${name}: ${shown}` : name;
   return (
     <Sheet open={open} onOpenChange={setOpen}>
       <button
         type="button"
         {...control}
-        aria-label={rest['aria-label']}
+        aria-label={label}
         aria-haspopup="dialog"
         aria-expanded={open}
         data-placeholder={selected ? undefined : ''}
@@ -119,7 +123,7 @@ function MobileSelect({
         onClick={() => setOpen(true)}
         className={cn(triggerClasses, className)}
       >
-        <span className="truncate">{selected?.label ?? placeholder ?? t('select')}</span>
+        <span className="truncate">{shown}</span>
         <ChevronDown />
       </button>
       <SheetContent title={sheetTitle ?? placeholder ?? t('select')}>

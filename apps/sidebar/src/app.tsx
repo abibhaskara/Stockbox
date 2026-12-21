@@ -401,31 +401,33 @@ function MoveForm(props: { t: Strings; direction: Direction; product: Product; s
       <p className="text-compact-body text-muted-foreground">
         {fill(t.left, { qty: formatQty(left), unit: product.unit })}
       </p>
-      <Field
-        label={t.qty}
-        error={missing ? t.qtyMissing : undefined}
-        helper={direction === 'out' && qty !== null && qty > left ? t.belowZero : undefined}
-      >
-        <NumberInput
-          mode="quantity"
-          unit={product.unit}
-          value={qty}
-          onValueChange={(value) => {
-            setQty(value);
-            setMissing(false);
-          }}
-        />
-      </Field>
-      {direction === 'out' ? (
-        <Field label={t.reason}>
-          <Select
-            sheetTitle={t.reason}
-            value={reason}
-            onValueChange={setReason}
-            options={REASONS.map((value) => ({ value, label: value }))}
+      <Fields t={t} saving={saving} error={error}>
+        <Field
+          label={t.qty}
+          error={missing ? t.qtyMissing : undefined}
+          helper={direction === 'out' && qty !== null && qty > left ? t.belowZero : undefined}
+        >
+          <NumberInput
+            mode="quantity"
+            unit={product.unit}
+            value={qty}
+            onValueChange={(value) => {
+              setQty(value);
+              setMissing(false);
+            }}
           />
         </Field>
-      ) : null}
+        {direction === 'out' ? (
+          <Field label={t.reason}>
+            <Select
+              sheetTitle={t.reason}
+              value={reason}
+              onValueChange={setReason}
+              options={REASONS.map((value) => ({ value, label: value }))}
+            />
+          </Field>
+        ) : null}
+      </Fields>
       <SaveBar t={t} saving={saving} error={error} />
     </form>
   );
@@ -463,36 +465,56 @@ function ProductForm({ t, send }: { t: Strings; send: Send }) {
   };
   return (
     <form onSubmit={submit} className="flex flex-col gap-4">
-      <Field label={t.name} error={missing ? t.nameMissing : undefined}>
-        <Input value={name} maxLength={100} onChange={(e) => typed(e.currentTarget.value)} />
-      </Field>
-      <Field label={t.unit}>
-        <Select
-          sheetTitle={t.unit}
-          value={unit}
-          onValueChange={setUnit}
-          options={UNITS.map((value) => ({ value, label: value }))}
-        />
-      </Field>
-      <Field label={t.price}>
-        <NumberInput mode="money" value={price} onValueChange={setPrice} />
-      </Field>
-      <Field label={t.cost}>
-        <NumberInput mode="money" value={cost} onValueChange={setCost} />
-      </Field>
-      <Field label={t.initial}>
-        <NumberInput
-          mode="quantity"
-          unit={unit}
-          value={initialStock}
-          onValueChange={setInitialStock}
-        />
-      </Field>
-      <Field label={t.min} helper={t.minHint}>
-        <NumberInput mode="quantity" unit={unit} value={minStock} onValueChange={setMinStock} />
-      </Field>
+      <Fields t={t} saving={saving} error={error}>
+        <Field label={t.name} error={missing ? t.nameMissing : undefined}>
+          <Input value={name} maxLength={100} onChange={(e) => typed(e.currentTarget.value)} />
+        </Field>
+        <Field label={t.unit}>
+          <Select
+            sheetTitle={t.unit}
+            value={unit}
+            onValueChange={setUnit}
+            options={UNITS.map((value) => ({ value, label: value }))}
+          />
+        </Field>
+        <Field label={t.price}>
+          <NumberInput mode="money" value={price} onValueChange={setPrice} />
+        </Field>
+        <Field label={t.cost}>
+          <NumberInput mode="money" value={cost} onValueChange={setCost} />
+        </Field>
+        <Field label={t.initial}>
+          <NumberInput
+            mode="quantity"
+            unit={unit}
+            value={initialStock}
+            onValueChange={setInitialStock}
+          />
+        </Field>
+        <Field label={t.min} helper={t.minHint}>
+          <NumberInput mode="quantity" unit={unit} value={minStock} onValueChange={setMinStock} />
+        </Field>
+      </Fields>
       <SaveBar t={t} saving={saving} error={error} />
     </form>
+  );
+}
+
+/**
+ * The fields of a form that is being saved, or whose answer got lost: it may have been saved.
+ * Simpan then sends the same thing again, which the backend records only once.
+ */
+function Fields(props: {
+  t: Strings;
+  saving: boolean;
+  error: string | undefined;
+  children: ReactNode;
+}) {
+  const frozen = props.saving || props.error === props.t.errors.try_again;
+  return (
+    <fieldset disabled={frozen} className="contents">
+      {props.children}
+    </fieldset>
   );
 }
 

@@ -15,6 +15,7 @@ import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState, type ReactNode } from 'react';
+import { MainNav } from './main-nav';
 import { useSession } from './session';
 import { useStores } from './stores';
 
@@ -44,7 +45,9 @@ export function AppShell({ children }: { children: ReactNode }) {
         onSwitchStore={() => router.push('/toko')}
         avatar={<AccountMenu />}
       />
-      <main className="mx-auto flex max-w-4xl flex-col gap-section-gap px-page-padding py-8">
+      {current ? <MainNav /> : null}
+      {/* Room for the bottom bar on phones. */}
+      <main className="mx-auto flex max-w-4xl flex-col gap-section-gap px-page-padding pt-8 pb-28 md:pb-8">
         {profile?.needsReauth ? (
           <Alert
             variant="warning"

@@ -6,6 +6,7 @@ const store = (id: string, role = 'pemilik'): StoreSummary => ({
   name: id,
   role,
   spreadsheetId: 'x',
+  template: 'retail',
   needsReauth: false,
   hasSamples: false,
 });
