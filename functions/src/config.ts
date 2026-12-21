@@ -18,7 +18,8 @@ const PROJECTS: Record<string, { appOrigin: string; clientId: string; addonClien
     'stockbox-umkm-dev': {
       appOrigin: 'http://localhost:3000',
       clientId: '124938905898-mv4j3uh1822llt36huvot9j4ojml5mm8.apps.googleusercontent.com',
-      addonClientIds: [], // docs/env.md → Sheets add-on
+      // docs/env.md → Sheets add-on
+      addonClientIds: ['475002730408-g2g79u58kalp306irvpaqhqevrugf071.apps.googleusercontent.com'],
     },
     // staging and prod: added with their OAuth clients (docs/env.md → Console steps).
   };
