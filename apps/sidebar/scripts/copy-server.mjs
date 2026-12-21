@@ -3,7 +3,7 @@
 import { copyFileSync, readdirSync, writeFileSync } from 'node:fs';
 
 const ENVIRONMENTS = {
-  dev: { project: 'stockbox-umkm-dev', web: 'http://localhost:3000' },
+  dev: { project: 'stockbox-umkm-dev', web: 'https://web-124938905898.asia-southeast2.run.app' },
   // staging and prod: added with their web address.
 };
 const environment = ENVIRONMENTS[process.env.STOCKBOX_ENV ?? 'dev'];

@@ -52,8 +52,8 @@ Do these per env (dev and staging now; prod before launch).
 1. **OAuth consent screen** — Google Auth Platform → Branding: app name "Stockbox", support email. **No logo yet**: uploading one asks for brand verification, which needs a verified domain. Home page `https://<project-id>.web.app`, privacy policy `https://<project-id>.web.app/privacy`, authorized domain `<project-id>.web.app`; publish both pages first with `node infra/deploy-site.mjs <project-id>`. Audience: **External**, then **Publish app** so the status is **In production**. Apps left in "Testing" get refresh tokens that expire after 7 days, which breaks nightly tests. Unverified is fine for now; verification is a launch task (Step 20).
 2. **Scopes** — Data access: `openid`, `email`, `profile`, `https://www.googleapis.com/auth/drive.file`.
 3. **Web OAuth client** — Clients → Create → Web application, name `stockbox-web-<env>`.
-   - Authorized JavaScript origins: the web app origin (dev: `http://localhost:3000`).
-   - Authorized redirect URIs: `<web origin>/api/auth/google/callback` (dev: `http://localhost:3000/api/auth/google/callback`).
+   - Authorized JavaScript origins: the web app origin (dev: `https://web-124938905898.asia-southeast2.run.app`).
+   - Authorized redirect URIs: `<web origin>/api/auth/google/callback` (dev: `https://web-124938905898.asia-southeast2.run.app/api/auth/google/callback`).
    - Record the **client id** in the table below (public). Put the **client secret** in Secret Manager:
      run `infra/save-oauth-secret.sh <env>` and paste it into the dialog, never into a chat or a file.
 4. **Apps Script binding** (Step 14) — in the add-on's Apps Script project → Project Settings → Google Cloud Platform project → set the project **number** of the same env.
@@ -98,6 +98,17 @@ infra/deploy-backend.sh dev      # Firestore rules, members index, `api` functio
 
 `firebase deploy` is not used: it cannot install `functions/package.json` in the cloud because of the workspace packages.
 
+## Deploying the web app
+
+```bash
+pnpm check
+infra/deploy-web.sh dev          # https://web-124938905898.asia-southeast2.run.app
+```
+
+One Cloud Run service, `web`, in the same project: no idle instances, at most one (caps the bill), an identity without any role, and hidden from search engines. Not Firebase Hosting: it drops every cookie except `__session`, and sign-in needs two. The script empties `apps/web/.next` afterwards, so run `pnpm check` again before the browser tests.
+
+The address must match `appOrigin` in `functions/src/config.ts`, `web` in `apps/sidebar/scripts/copy-server.mjs`, and the redirect URI of the web OAuth client (Console steps, 3).
+
 ## Sheets add-on (sidebar)
 
 1. Turn on the Apps Script API at https://script.google.com/home/usersettings (once per Google account).
@@ -123,7 +134,7 @@ firebase emulators:start --project demo-stockbox --only auth,firestore,functions
 pnpm --filter @stockbox/web dev
 ```
 
-**Against the dev project.** `apps/web/.env.development.local` (gitignored; all values are public ids). Not `.env.local`: that one is also read by `next build`, so the browser tests would hit the dev project.
+**Against the dev project.** Pages and data work, but Google sign-in returns to the deployed address, so sign in there; use the emulators to work on sign-in itself. `apps/web/.env.development.local` (gitignored; all values are public ids). Not `.env.local`: that one is also read by `next build`, so the browser tests would hit the dev project.
 
 ```bash
 NEXT_PUBLIC_FIREBASE_PROJECT_ID=stockbox-umkm-dev

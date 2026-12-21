@@ -9,7 +9,7 @@
       "dependsOn": ["^build", "generate"],
       "inputs": ["$TURBO_DEFAULT$", "../../docs/**", "$TURBO_ROOT$/packages/*/src/**"],
       "outputs": ["dist/**", "lib/**", ".next/**", "!.next/cache/**"],
-      "env": ["FUNCTIONS_API_URL", "NEXT_PUBLIC_*"]
+      "env": ["FUNCTIONS_API_URL", "NEXT_PUBLIC_*", "STOCKBOX_*"]
     },
     "typecheck": {
       "dependsOn": ["^build", "generate"],

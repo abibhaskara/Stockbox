@@ -13,6 +13,13 @@ const config: NextConfig = {
   poweredByHeader: false,
   // Workspace packages ship TypeScript source.
   transpilePackages: ['@stockbox/ui'],
+  // Only for infra/deploy-web.sh: a folder that runs without node_modules. `next start` needs it off.
+  ...(process.env.STOCKBOX_STANDALONE ? { output: 'standalone' as const } : {}),
+  // Test sites stay out of search engines; production sets STOCKBOX_ENV=prod.
+  headers: async () =>
+    process.env.STOCKBOX_ENV === 'prod'
+      ? []
+      : [{ source: '/:path*', headers: [{ key: 'X-Robots-Tag', value: 'noindex' }] }],
   rewrites: async () => [{ source: '/api/:path*', destination: `${api}/:path*` }],
 };
 

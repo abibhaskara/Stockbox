@@ -16,7 +16,7 @@ export interface AppConfig {
 const PROJECTS: Record<string, { appOrigin: string; clientId: string; addonClientIds: string[] }> =
   {
     'stockbox-umkm-dev': {
-      appOrigin: 'http://localhost:3000',
+      appOrigin: 'https://web-124938905898.asia-southeast2.run.app', // infra/deploy-web.sh
       clientId: '124938905898-mv4j3uh1822llt36huvot9j4ojml5mm8.apps.googleusercontent.com',
       // docs/env.md → Sheets add-on
       addonClientIds: ['475002730408-g2g79u58kalp306irvpaqhqevrugf071.apps.googleusercontent.com'],
