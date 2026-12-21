@@ -71,9 +71,23 @@ export class StoreFile {
   }
 
   async read(key: TabKey): Promise<TabData> {
-    const { layout, columns } = await this.tab(key);
-    const [sheet] = await this.client.readSheets(this.spreadsheetId, [layout.sheetId]);
-    const { range, values } = sheet!;
+    return (await this.readTabs(key))[0]!;
+  }
+
+  /** Several tabs in one request, as they were at the same moment. */
+  async readTabs(...keys: TabKey[]): Promise<TabData[]> {
+    const tabs = await Promise.all(keys.map((key) => this.tab(key)));
+    const sheets = await this.client.readSheets(
+      this.spreadsheetId,
+      tabs.map((t) => t.layout.sheetId),
+    );
+    return tabs.map((tab, i) => this.parse(tab, sheets[i]!));
+  }
+
+  private parse(
+    { layout, columns }: { layout: TabLayout; columns: SheetColumn[] },
+    { range, values }: { range: string; values: CellValue[][] },
+  ): TabData {
     // Checkboxes and formulas fill empty lines too, so they don't count as content.
     const typed = columns.filter((c) => c.type !== 'bool' && c.type !== 'formula');
     let end = 1;
@@ -170,6 +184,21 @@ export class StoreFile {
     }
     flush();
     return requests;
+  }
+
+  /** Changes some cells of one row. `line` is its `at` from a read just before; undefined clears. */
+  async update(key: TabKey, line: number, changes: Row): Promise<SheetsRequest[]> {
+    const { layout, columns } = await this.tab(key);
+    return Object.entries(changes).map(([column, value]) => {
+      const { type } = columns.find((c) => c.key === column)!;
+      const start = {
+        sheetId: layout.sheetId,
+        rowIndex: line,
+        columnIndex: this.position(key, layout, column),
+      };
+      const rows = [{ values: [toCell(type, value)] }];
+      return { updateCells: { start, rows, fields: 'userEnteredValue' } };
+    });
   }
 
   async write(requests: SheetsRequest[]): Promise<void> {

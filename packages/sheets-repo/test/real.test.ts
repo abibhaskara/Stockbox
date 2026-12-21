@@ -13,6 +13,7 @@ import {
   repairFile,
   SAMPLE_ACTION,
   sampleRows,
+  stockOnHand,
   StoreFile,
   type Row,
 } from '../src';
@@ -222,6 +223,62 @@ describe.skipIf(!token).concurrent('real Google Sheets', () => {
       ]);
       expect(await stock()).toEqual({ Asli: 7 });
       expect(await checkFile(client, open(), 'fnb')).toEqual([]);
+    } catch (error) {
+      await client.deleteFile(id).catch((e: Error) => console.error(`${name}: ${e.message}`));
+      throw error;
+    }
+    await client.deleteFile(id);
+  }, 220_000);
+
+  it('changes one product in place, and counts stock the way the sheet does', async () => {
+    const client = httpSheetsClient({
+      accessToken: async () => token!,
+      fetch: viaProject,
+      sleep: patiently,
+    });
+    const at = nowIso();
+    const about = { storeId: newId('db'), createdBy: 'tes', createdAt: at };
+    const name = 'Stockbox tes otomatis ubah';
+    const { create, requests } = buildTemplate({ ...about, name, template: 'retail' });
+    const id = await client.create(create);
+    try {
+      await client.batchUpdate(id, requests);
+      const samples = sampleRows('retail', { at, by: 'tes', surface: 'web' });
+      const file = new StoreFile(client, id);
+      await file.write(await insertSamples(file, samples));
+      const [before, movements] = await file.readTabs('products', 'stock_movements');
+      const index = before!.rows.findIndex((r) => r.name === 'Beras premium (contoh)');
+      expect(index).toBeGreaterThanOrEqual(0);
+
+      const changes: Row = {
+        name: 'Beras baru',
+        category: undefined,
+        price: 16500,
+        min_stock: undefined,
+        active: false,
+        updated_at: nowIso(),
+        rev: 2,
+      };
+      const move: Row = {
+        id: newId('mut'),
+        at,
+        product_id: before!.rows[index]!.id,
+        type: 'Keluar',
+        qty: -0.3,
+      };
+      await file.write([
+        ...(await file.update('products', before!.at[index]!, changes)),
+        ...(await file.append('stock_movements', [move])),
+      ]);
+
+      const [after, ledger] = await file.readTabs('products', 'stock_movements');
+      const expected = before!.rows.map((r) => ({ ...r }));
+      Object.assign(expected[index]!, changes, { on_hand: 24.7 });
+      expect(after!.rows).toEqual(expected); // the neighbours too
+      expect(ledger!.rows).toHaveLength(movements!.rows.length + 1);
+      const stock = stockOnHand(ledger!.rows);
+      for (const row of after!.rows) expect(stock.get(String(row.id))).toBe(row.on_hand);
+      expect(await checkFile(client, new StoreFile(client, id), 'retail')).toEqual([]);
     } catch (error) {
       await client.deleteFile(id).catch((e: Error) => console.error(`${name}: ${e.message}`));
       throw error;

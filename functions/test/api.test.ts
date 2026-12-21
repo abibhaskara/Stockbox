@@ -412,6 +412,72 @@ describe('stores', () => {
     expect(refused).toMatchObject({ status: 409, body: { error: 'ids_missing' } });
   });
 
+  it('lists products with their stock, and changes one with its history kept', async () => {
+    const s = await store();
+    const base = `/stores/${s.storeId}`;
+    const read = (path: string) =>
+      handle({ method: 'GET', path: `${base}${path}`, query: {}, headers: s.headers });
+    const made = await send(
+      `${base}/products`,
+      { ...beras, category: 'Makanan', key: key(), initialStock: 0.1 },
+      s.headers,
+    );
+    const { productId } = made.body as { productId: string };
+    const one = `/products/${productId}`;
+    await send(`${base}/stock`, { key: key(), productId, direction: 'in', qty: 0.2 }, s.headers);
+
+    const view = {
+      id: productId,
+      name: 'Beras',
+      category: 'Makanan',
+      price: 15000,
+      cost: 12000,
+      minStock: 5,
+      onHand: 0.3,
+      active: true,
+      rev: 1,
+    };
+    expect(await read('/products')).toMatchObject({ status: 200, body: { products: [view] } });
+    expect((await read(one)).body).toMatchObject({
+      product: view,
+      history: [
+        { type: 'Barang datang', qty: 0.2 },
+        { type: 'Awal', qty: 0.1 },
+      ],
+    });
+    expect((await read('/products/brg_NONE')).status).toBe(404);
+
+    const change = (body: object) =>
+      send(`${base}${one}`, { key: key(), rev: 1, ...body }, s.headers);
+    expect((await change({ category: 'Bukan kategori' })).status).toBe(400);
+    expect((await change({ price: 16000.5 })).status).toBe(400);
+    expect(await change({ name: 'Beras premium', price: 16000, minStock: null })).toMatchObject({
+      status: 200,
+    });
+    expect((await change({ price: 1 })).body).toEqual({ error: 'changed' }); // an old version
+    expect((await read(one)).body).toMatchObject({
+      product: { ...view, name: 'Beras premium', price: 16000, minStock: null, rev: 2 },
+    });
+
+    await send(`${base}/products`, { ...beras, name: 'Gula', key: key() }, s.headers);
+    expect((await change({ rev: 2, name: ' gula ' })).body).toEqual({ error: 'name_taken' });
+    expect((await change({ rev: 2, price: 16000 })).status).toBe(200); // nothing to change
+    const rows = await audit(s.file());
+    const updates = rows.filter((r) => r.action === 'product.update');
+    expect(updates).toHaveLength(1);
+    expect(JSON.parse(updates[0]!.before!)).toMatchObject({ name: 'Beras', price: 15000 });
+    expect(JSON.parse(updates[0]!.after!)).toMatchObject({ name: 'Beras premium', price: 16000 });
+    expect(firstBrokenLink(rows)).toBe(-1);
+
+    // A cashier sees what to sell, not what it cost, and changes nothing here.
+    await db.doc(`databases/${s.storeId}/members/${s.uid}`).update({ role: 'kasir' });
+    const { products } = (await read('/products')).body as { products: object[] };
+    expect(products[0]).not.toHaveProperty('cost');
+    expect((await change({ rev: 2, price: 1 })).status).toBe(403);
+    await db.doc(`databases/${s.storeId}/members/${s.uid}`).delete();
+    expect((await read('/products')).status).toBe(404);
+  });
+
   it('fills a store with samples and removes them again, except what became real', async () => {
     const { uid, headers } = await owner();
     const made = await send(

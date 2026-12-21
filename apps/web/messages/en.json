@@ -51,8 +51,9 @@
     "reauthBody": "The Google permission no longer works. Your store data is safe in Google Sheets.",
     "reauthAction": "Sign in again",
     "openSheet": "Open in Google Sheets",
-    "recordInSheet": "Record stock from Google Sheets on a computer: open the Extensions menu, choose Stockbox, then Buka Stockbox.",
-    "staffSoon": "You are a member of this store. Recording on the web is not available yet."
+    "recordInSheet": "On a computer you can also record from Google Sheets: Extensions menu, Stockbox, then Buka Stockbox.",
+    "record": "See your stock, add products, and record goods in or out.",
+    "openStock": "Open stock"
   },
   "account": {
     "menu": "Account menu",
@@ -131,5 +132,103 @@
     "kept": "{count} example products that were changed or are still in use stay.",
     "failed": "The examples were not removed yet. Try again in a moment.",
     "needsReauth": "The owner needs to sign in to Stockbox again. Store data is safe."
+  },
+  "storeErrors": {
+    "signInAgain": "Sign in again",
+    "not_signed_in": "You need to sign in again.",
+    "store_not_found": "You no longer have access to this store.",
+    "not_allowed": "Your role cannot do this. Ask the store owner.",
+    "needs_reauth": "The owner needs to sign in again. Store data is safe.",
+    "name_taken": "There is already a product with that name.",
+    "product_not_found": "This product is no longer in the store file.",
+    "uses_recipe": "This item uses a recipe. Record its ingredients instead.",
+    "changed": "Someone else just changed this product. Reload the page, then edit again.",
+    "file_damaged": "A tab or column is missing in the store file. Open Stockbox in Google Sheets and press Check data.",
+    "file_unavailable": "The store file cannot be opened. It may be deleted or in the Google Drive bin.",
+    "busy": "Many people are saving right now. Try again in a moment.",
+    "invalid_input": "Something is not filled in correctly. Check again.",
+    "try_again": "That did not work. Check your internet connection and try again."
+  },
+  "nav": {
+    "label": "Main menu",
+    "home": "Home",
+    "stock": "Stock"
+  },
+  "products": {
+    "title": "Stock",
+    "add": "New product",
+    "loading": "Reading your store file…",
+    "name": "Product name",
+    "category": "Category",
+    "status": "Stock level",
+    "stock": "Stock",
+    "price": "Selling price",
+    "search": "Search products",
+    "show": "Show",
+    "showing": {
+      "all": "All products",
+      "low": "Out & almost out",
+      "hidden": "Hidden"
+    },
+    "noMatch": "No product matches.",
+    "emptyTitle": "No products yet",
+    "emptyBody": "Add your first product. A name and a unit are enough.",
+    "emptyBodyStaff": "The owner or an admin can add products.",
+    "level": {
+      "empty": "Out of stock",
+      "low": "Almost out",
+      "enough": "Enough",
+      "recipe": "Uses a recipe"
+    }
+  },
+  "product": {
+    "back": "Stock",
+    "edit": "Edit product",
+    "hidden": "This product is hidden from the list.",
+    "recipe": "This item uses a recipe. Its stock follows the ingredients.",
+    "stockIn": "Stock in",
+    "stockOut": "Stock out",
+    "category": "Category",
+    "price": "Selling price",
+    "cost": "Cost per {unit}",
+    "min": "Low-stock level",
+    "history": "Stock history",
+    "noHistory": "Nothing recorded yet."
+  },
+  "productForm": {
+    "newTitle": "New product",
+    "editTitle": "Edit product",
+    "name": "Product name",
+    "nameMissing": "Enter the product name first",
+    "kind": "Used for",
+    "category": "Category",
+    "noCategory": "No category",
+    "unit": "Unit",
+    "unitHint": "Stock is counted in this unit. It cannot be changed later.",
+    "price": "Selling price",
+    "cost": "Cost per {unit}",
+    "costHint": "Used to calculate profit.",
+    "initial": "Stock now",
+    "min": "Low-stock level",
+    "minHint": "Marked when stock reaches this number.",
+    "hide": "Hide this product",
+    "hideHint": "For products you no longer sell. The history is kept.",
+    "save": "Save",
+    "cancel": "Cancel",
+    "saved": "{name} saved",
+    "savedWhere": "In the Barang tab, Google Sheets"
+  },
+  "stockMove": {
+    "in": "Stock in",
+    "out": "Stock out",
+    "left": "{qty} {unit} left",
+    "qty": "Quantity",
+    "qtyMissing": "Enter a quantity above 0",
+    "belowZero": "More than the stock left on record.",
+    "reason": "Reason",
+    "save": "Save",
+    "savedIn": "{name}: +{qty} {unit} saved",
+    "savedOut": "{name}: −{qty} {unit} saved",
+    "savedWhere": "In the Riwayat Stok tab, Google Sheets"
   }
 }

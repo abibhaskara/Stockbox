@@ -51,8 +51,9 @@
     "reauthBody": "Izin Google sudah tidak berlaku. Data toko Anda aman di Google Sheets.",
     "reauthAction": "Masuk lagi",
     "openSheet": "Buka di Google Sheets",
-    "recordInSheet": "Catat stok dari Google Sheets di komputer: buka menu Ekstensi, pilih Stockbox, lalu Buka Stockbox.",
-    "staffSoon": "Anda anggota toko ini. Mencatat dari web belum tersedia."
+    "recordInSheet": "Di komputer, Anda juga bisa mencatat dari Google Sheets: menu Ekstensi, Stockbox, lalu Buka Stockbox.",
+    "record": "Lihat stok, tambah barang, dan catat barang datang atau keluar.",
+    "openStock": "Buka persediaan"
   },
   "account": {
     "menu": "Menu akun",
@@ -131,5 +132,103 @@
     "kept": "{count} barang contoh yang sudah diubah atau masih dipakai tetap ada.",
     "failed": "Data contoh belum terhapus. Coba lagi sebentar lagi.",
     "needsReauth": "Pemilik perlu masuk lagi di Stockbox. Data toko aman."
+  },
+  "storeErrors": {
+    "signInAgain": "Masuk lagi",
+    "not_signed_in": "Anda perlu masuk lagi.",
+    "store_not_found": "Anda tidak punya akses ke toko ini lagi.",
+    "not_allowed": "Peran Anda belum boleh melakukan ini. Tanya pemilik toko.",
+    "needs_reauth": "Pemilik perlu masuk lagi. Data toko aman.",
+    "name_taken": "Sudah ada barang dengan nama itu.",
+    "product_not_found": "Barang ini tidak ada lagi di file toko.",
+    "uses_recipe": "Barang ini pakai resep. Catat stok bahannya.",
+    "changed": "Barang ini baru diubah orang lain. Muat ulang halaman, lalu ubah lagi.",
+    "file_damaged": "Ada tab atau kolom yang hilang di file toko. Buka Stockbox di Google Sheets, lalu tekan Cek data.",
+    "file_unavailable": "File toko tidak bisa dibuka. Mungkin terhapus atau ada di tempat sampah Google Drive.",
+    "busy": "Sedang banyak yang mencatat. Coba lagi sebentar lagi.",
+    "invalid_input": "Ada isian yang belum benar. Periksa lagi.",
+    "try_again": "Belum berhasil. Periksa internet Anda, lalu coba lagi."
+  },
+  "nav": {
+    "label": "Menu utama",
+    "home": "Beranda",
+    "stock": "Persediaan"
+  },
+  "products": {
+    "title": "Persediaan",
+    "add": "Barang baru",
+    "loading": "Membaca file toko…",
+    "name": "Nama barang",
+    "category": "Kategori",
+    "status": "Keadaan stok",
+    "stock": "Stok",
+    "price": "Harga jual",
+    "search": "Cari barang",
+    "show": "Tampilkan",
+    "showing": {
+      "all": "Semua barang",
+      "low": "Habis & hampir habis",
+      "hidden": "Disembunyikan"
+    },
+    "noMatch": "Tidak ada barang yang cocok.",
+    "emptyTitle": "Belum ada barang",
+    "emptyBody": "Tambah barang pertama Anda. Cukup nama dan satuannya.",
+    "emptyBodyStaff": "Pemilik atau admin bisa menambah barang.",
+    "level": {
+      "empty": "Habis",
+      "low": "Hampir habis",
+      "enough": "Cukup",
+      "recipe": "Pakai resep"
+    }
+  },
+  "product": {
+    "back": "Persediaan",
+    "edit": "Ubah barang",
+    "hidden": "Barang ini disembunyikan dari daftar.",
+    "recipe": "Menu ini pakai resep. Stoknya mengikuti stok bahan.",
+    "stockIn": "Barang datang",
+    "stockOut": "Barang keluar",
+    "category": "Kategori",
+    "price": "Harga jual",
+    "cost": "Modal per {unit}",
+    "min": "Batas aman",
+    "history": "Riwayat stok",
+    "noHistory": "Belum ada catatan stok."
+  },
+  "productForm": {
+    "newTitle": "Barang baru",
+    "editTitle": "Ubah barang",
+    "name": "Nama barang",
+    "nameMissing": "Isi nama barang dulu",
+    "kind": "Dipakai untuk",
+    "category": "Kategori",
+    "noCategory": "Tanpa kategori",
+    "unit": "Satuan",
+    "unitHint": "Stok dihitung dalam satuan ini. Tidak bisa diganti nanti.",
+    "price": "Harga jual",
+    "cost": "Modal per {unit}",
+    "costHint": "Untuk menghitung untung.",
+    "initial": "Stok sekarang",
+    "min": "Batas aman",
+    "minHint": "Diberi tanda kalau stok sampai di angka ini.",
+    "hide": "Sembunyikan barang ini",
+    "hideHint": "Untuk barang yang tidak dijual lagi. Riwayatnya tetap tersimpan.",
+    "save": "Simpan",
+    "cancel": "Batal",
+    "saved": "{name} tersimpan",
+    "savedWhere": "Di tab Barang, Google Sheets"
+  },
+  "stockMove": {
+    "in": "Barang datang",
+    "out": "Barang keluar",
+    "left": "sisa {qty} {unit}",
+    "qty": "Jumlah",
+    "qtyMissing": "Isi jumlah lebih dari 0",
+    "belowZero": "Lebih banyak dari sisa stok di catatan.",
+    "reason": "Alasan",
+    "save": "Simpan",
+    "savedIn": "{name}: +{qty} {unit} tersimpan",
+    "savedOut": "{name}: −{qty} {unit} tersimpan",
+    "savedWhere": "Di tab Riwayat Stok, Google Sheets"
   }
 }

@@ -1,68 +1,55 @@
 'use client';
 
-import {
-  Alert,
-  Button,
-  Card,
-  CardContent,
-  CardDescription,
-  CardTitle,
-  Spinner,
-} from '@stockbox/ui';
-import { ExternalLink } from 'lucide-react';
+import { Button, Card, CardContent, CardDescription, CardTitle } from '@stockbox/ui';
+import { ExternalLink, Package } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useRouter } from 'next/navigation';
-import { useEffect } from 'react';
-import { NoStores } from '@/components/no-stores';
+import Link from 'next/link';
 import { SampleData } from '@/components/sample-data';
 import { useSession } from '@/components/session';
-import { useStores } from '@/components/stores';
+import { WithStore } from '@/components/with-store';
 import { sheetUrl } from '@/lib/paths';
 import { canOpenFile } from '@/lib/stores';
 
 export default function DashboardPage() {
   const t = useTranslations('dashboard');
-  const tStores = useTranslations('stores');
-  const router = useRouter();
   const { user } = useSession();
-  const { stores, current } = useStores();
-
-  const mustChoose = Array.isArray(stores) && stores.length > 0 && !current;
-  useEffect(() => {
-    if (mustChoose) router.replace('/toko');
-  }, [mustChoose, router]);
-
-  if (stores === undefined || mustChoose) return <Spinner />;
   return (
     <>
       <h1 className="text-h1">
         {user.displayName ? t('greeting', { name: user.displayName }) : t('title')}
       </h1>
-      {stores === 'failed' ? (
-        <Alert variant="destructive" title={tStores('loadFailed')} />
-      ) : !current ? (
-        <NoStores />
-      ) : (
-        <>
-          <Card>
-            <CardTitle>{current.name}</CardTitle>
-            {canOpenFile(current) ? (
+      <WithStore>
+        {(store) => (
+          <>
+            <Card>
+              <CardTitle>{store.name}</CardTitle>
               <CardContent>
-                <CardDescription>{t('recordInSheet')}</CardDescription>
-                <Button asChild className="self-start">
-                  <a href={sheetUrl(current.spreadsheetId)} target="_blank" rel="noreferrer">
-                    {t('openSheet')}
-                    <ExternalLink aria-hidden />
-                  </a>
-                </Button>
+                <CardDescription>{t('record')}</CardDescription>
+                <div className="flex flex-wrap gap-3">
+                  <Button asChild>
+                    <Link href="/stok">
+                      <Package aria-hidden />
+                      {t('openStock')}
+                    </Link>
+                  </Button>
+                  {canOpenFile(store) ? (
+                    <Button asChild variant="outline">
+                      <a href={sheetUrl(store.spreadsheetId)} target="_blank" rel="noreferrer">
+                        {t('openSheet')}
+                        <ExternalLink aria-hidden />
+                      </a>
+                    </Button>
+                  ) : null}
+                </div>
+                {canOpenFile(store) ? (
+                  <p className="text-caption text-muted-foreground">{t('recordInSheet')}</p>
+                ) : null}
               </CardContent>
-            ) : (
-              <CardDescription>{t('staffSoon')}</CardDescription>
-            )}
-          </Card>
-          <SampleData key={current.id} store={current} />
-        </>
-      )}
+            </Card>
+            <SampleData key={store.id} store={store} />
+          </>
+        )}
+      </WithStore>
     </>
   );
 }

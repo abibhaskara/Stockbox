@@ -188,13 +188,27 @@ export function createApi({
   }
 
   async function storeRoutes(req: ApiRequest): Promise<ApiResponse | undefined> {
-    if (req.method !== 'POST') return undefined;
-    if (req.path === '/stores') {
+    if (req.method === 'POST' && req.path === '/stores') {
       return { status: 201, body: await stores.create(await actorOf(req), req.body) };
+    }
+    const product = /^\/stores\/(\w+)\/products\/(\w+)$/.exec(req.path);
+    if (product) {
+      const [, storeId = '', productId = ''] = product;
+      if (req.method === 'GET') {
+        const body = await stores.getProduct(await actorOf(req), storeId, productId);
+        return { status: 200, body };
+      }
+      if (req.method !== 'POST') return undefined;
+      const body = await stores.updateProduct(await actorOf(req), storeId, productId, req.body);
+      return { status: 200, body };
     }
     const [, storeId, what] =
       /^\/stores\/(\w+)\/(products|stock|check|repair|remove-samples)$/.exec(req.path) ?? [];
     if (!storeId) return undefined;
+    if (req.method === 'GET' && what === 'products') {
+      return { status: 200, body: await stores.listProducts(await actorOf(req), storeId) };
+    }
+    if (req.method !== 'POST') return undefined;
     const actor = await actorOf(req);
     switch (what) {
       case 'products':

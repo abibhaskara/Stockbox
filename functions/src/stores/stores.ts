@@ -15,6 +15,7 @@ import {
   repairFile,
   SAMPLE_ACTION,
   sampleRows,
+  stockOnHand,
   SheetsError,
   StoreFile,
   type AuditEntry,
@@ -54,10 +55,24 @@ const createProductInput = z.object({
   key,
   name: label,
   unit: z.enum(lists.units),
+  kind: z.enum(lists.product_kinds).default('Dijual'),
+  category: label.optional(),
   price: rupiah.optional(),
   cost: rupiah.optional(),
   minStock: quantity.optional(),
   initialStock: quantity.optional(),
+});
+/** Only what is sent changes; null empties a field. */
+const updateProductInput = z.object({
+  key,
+  /** The version the person was looking at. */
+  rev: z.int().min(0),
+  name: label.optional(),
+  category: label.nullable().optional(),
+  price: rupiah.nullable().optional(),
+  cost: rupiah.nullable().optional(),
+  minStock: quantity.nullable().optional(),
+  active: z.boolean().optional(),
 });
 const keyInput = z.object({ key });
 const moveStockInput = z
@@ -74,6 +89,41 @@ function parse<T>(schema: z.ZodType<T>, input: unknown): T {
   const result = schema.safeParse(input);
   if (!result.success) throw new ApiError(400, 'invalid_input');
   return result.data;
+}
+
+const orNull = <T extends string | number>(value: unknown, type: 'string' | 'number') =>
+  typeof value === type ? (value as T) : null;
+
+/** A product as the web app shows it. Read from the owner's file on every request, never stored. */
+function productView(row: Row, stock: Map<string, number>, seesCost: boolean) {
+  const usesRecipe = row.uses_recipe === true;
+  return {
+    id: String(row.id),
+    name: String(row.name ?? ''),
+    kind: orNull<string>(row.kind, 'string'),
+    category: orNull<string>(row.category, 'string'),
+    unit: String(row.unit ?? ''),
+    price: orNull<number>(row.price, 'number'),
+    ...(seesCost ? { cost: orNull<number>(row.cost, 'number') } : {}),
+    minStock: orNull<number>(row.min_stock, 'number'),
+    // Menu items with a recipe have no stock of their own (contract rule 8).
+    onHand: usesRecipe ? null : (stock.get(String(row.id)) ?? 0),
+    usesRecipe,
+    active: row.active !== false,
+    rev: Number(row.rev ?? 0),
+  };
+}
+const HISTORY = 50;
+
+const sameName = (a: unknown, b: string) =>
+  String(a ?? '')
+    .trim()
+    .toLowerCase() === b.trim().toLowerCase();
+/** Categories are a fixed list per type of store until owners can add their own (Step 10.1). */
+function checkCategory(template: TemplateKey, category: string | null | undefined) {
+  if (category && !sheetContract.templates[template].categories.includes(category)) {
+    throw new ApiError(400, 'invalid_input');
+  }
 }
 
 /** Tab and column names as Stockbox made them; nothing the owner typed. */
@@ -176,17 +226,99 @@ export class Stores {
     });
   }
 
+  async listProducts(actor: Actor, storeId: string) {
+    const { file, role } = await this.open(actor, storeId, 'store.read');
+    return this.explained(async () => {
+      const [products, movements] = await file.readTabs('products', 'stock_movements');
+      const stock = stockOnHand(movements!.rows);
+      return {
+        products: products!.rows
+          .filter((r) => r.id && r.name)
+          .map((r) => productView(r, stock, role !== 'kasir')),
+      };
+    });
+  }
+
+  async getProduct(actor: Actor, storeId: string, productId: string) {
+    const { file, role } = await this.open(actor, storeId, 'store.read');
+    return this.explained(async () => {
+      const [products, movements] = await file.readTabs('products', 'stock_movements');
+      const row = products!.rows.find((r) => r.id === productId);
+      if (!row) throw new ApiError(404, 'product_not_found');
+      const own = movements!.rows.filter((r) => r.product_id === productId);
+      return {
+        product: productView(row, stockOnHand(own), role !== 'kasir'),
+        history: own
+          .slice(-HISTORY)
+          .reverse()
+          .map((r) => ({
+            id: String(r.id),
+            at: orNull<string>(r.at, 'string'),
+            type: String(r.type ?? ''),
+            qty: Number(r.qty ?? 0),
+            reason: orNull<string>(r.reason, 'string'),
+            by: orNull<string>(r.by, 'string'),
+          })),
+      };
+    });
+  }
+
+  async updateProduct(actor: Actor, storeId: string, productId: string, input: unknown) {
+    const p = parse(updateProductInput, input);
+    await this.write(actor, storeId, 'product.update', p.key, async (file, at, { template }) => {
+      const { rows, at: lines } = await file.read('products');
+      const index = rows.findIndex((r) => r.id === productId);
+      const before = rows[index];
+      if (!before) throw new ApiError(404, 'product_not_found');
+      if (Number(before.rev ?? 0) !== p.rev) throw new ApiError(409, 'changed');
+      if (p.name && rows.some((r) => r !== before && sameName(r.name, p.name!))) {
+        throw new ApiError(409, 'name_taken');
+      }
+      const asked = {
+        name: p.name,
+        category: p.category,
+        price: p.price,
+        cost: p.cost,
+        min_stock: p.minStock,
+        active: p.active,
+      };
+      const changes: Row = {};
+      for (const [column, value] of Object.entries(asked)) {
+        if (value === undefined || (value ?? undefined) === before[column]) continue;
+        changes[column] = value ?? undefined;
+      }
+      if (Object.keys(changes).length === 0) return { requests: [], changes: [] };
+      if ('category' in changes) checkCategory(template, p.category);
+      Object.assign(changes, { updated_at: at, rev: p.rev + 1 });
+      // The calculated stock is not part of the row.
+      const { on_hand: _, ...stored } = before;
+      return {
+        requests: await file.update('products', lines[index]!, changes),
+        changes: [
+          {
+            action: 'product.update',
+            tab: 'products',
+            row: { ...stored, ...changes },
+            before: stored,
+          },
+        ],
+      };
+    });
+    return { ok: true };
+  }
+
   async createProduct(actor: Actor, storeId: string, input: unknown) {
     const p = parse(createProductInput, input);
     const id = newId(ID_PREFIX.products);
-    await this.write(actor, storeId, 'product.create', p.key, async (file, at) => {
+    await this.write(actor, storeId, 'product.create', p.key, async (file, at, { template }) => {
+      checkCategory(template, p.category);
       const current = await file.read('products');
-      const same = (name: unknown) => String(name).trim().toLowerCase() === p.name.toLowerCase();
-      if (current.rows.some((r) => same(r.name))) throw new ApiError(409, 'name_taken');
+      if (current.rows.some((r) => sameName(r.name, p.name))) throw new ApiError(409, 'name_taken');
       const row: Row = {
         id,
         name: p.name,
-        kind: 'Dijual',
+        kind: p.kind,
+        category: p.category,
         unit: p.unit,
         price: p.price,
         cost: p.cost,
@@ -314,7 +446,12 @@ export class Stores {
     if (!can(member.get('role') as string, action)) throw new ApiError(403, 'not_allowed');
     const client = this.client(store.get('ownerUid') as string);
     const file = new StoreFile(client, store.get('spreadsheetId') as string);
-    return { client, file, template: store.get('template') as TemplateKey };
+    return {
+      client,
+      file,
+      template: store.get('template') as TemplateKey,
+      role: member.get('role') as string,
+    };
   }
 
   /** Every change to a store: permission, one writer at a time, one request with its audit rows. */
@@ -329,7 +466,7 @@ export class Stores {
       store: { client: SheetsClient; template: TemplateKey },
     ) => Promise<{
       requests: SheetsRequest[];
-      changes: { action: string; tab: string; row: Row; removed?: boolean }[];
+      changes: { action: string; tab: string; row: Row; before?: Row; removed?: boolean }[];
       /** Instead of a plain write. */
       save?: (requests: SheetsRequest[]) => Promise<void>;
     }>,
@@ -344,7 +481,7 @@ export class Stores {
         const at = nowIso();
         const { requests, changes, save } = await prepare(file, at, { client, template });
         if (changes.length === 0) return;
-        const entries = changes.map(({ action, tab, row, removed }): AuditEntry => ({
+        const entries = changes.map(({ action, tab, row, before, removed }): AuditEntry => ({
           id: newId(ID_PREFIX._audit),
           at,
           actor: actor.name,
@@ -352,6 +489,7 @@ export class Stores {
           action,
           tab,
           row_id: String(row.id),
+          ...(before ? { before: JSON.stringify(before) } : {}),
           [removed ? 'before' : 'after']: JSON.stringify(row),
         }));
         const audit = chain(head, entries);

@@ -3,10 +3,16 @@ export const ROLES = ['pemilik', 'admin', 'staf', 'kasir', 'lihat'] as const;
 export type Role = (typeof ROLES)[number];
 
 export type StoreAction =
-  'store.read' | 'product.create' | 'stock.move' | 'store.repair' | 'samples.remove';
+  | 'store.read'
+  | 'product.create'
+  | 'product.update'
+  | 'stock.move'
+  | 'store.repair'
+  | 'samples.remove';
 
 const ALLOWED: Record<StoreAction, readonly Role[]> = {
   'store.read': ROLES,
+  'product.update': ['pemilik', 'admin'],
   'product.create': ['pemilik', 'admin'],
   'samples.remove': ['pemilik', 'admin'],
   'store.repair': ['pemilik', 'admin'],
