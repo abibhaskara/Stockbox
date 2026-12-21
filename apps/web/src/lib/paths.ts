@@ -6,3 +6,6 @@ export function safePath(value: string | null | undefined, fallback = '/beranda'
 
 export const googleSignInUrl = (returnTo: string) =>
   `/api/auth/google/start?returnTo=${encodeURIComponent(returnTo)}`;
+
+export const sheetUrl = (spreadsheetId: string) =>
+  `https://docs.google.com/spreadsheets/d/${encodeURIComponent(spreadsheetId)}/edit`;

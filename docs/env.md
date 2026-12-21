@@ -98,6 +98,19 @@ infra/deploy-backend.sh dev      # Firestore rules, members index, `api` functio
 
 `firebase deploy` is not used: it cannot install `functions/package.json` in the cloud because of the workspace packages.
 
+## Sheets add-on (sidebar)
+
+1. Turn on the Apps Script API at https://script.google.com/home/usersettings (once per Google account).
+2. `infra/push-sidebar.sh dev` builds, signs in on the first run, creates the script and uploads it.
+   `apps/sidebar/.clasp.json` (the script id) and `~/.clasprc.json` (the login) stay on this machine.
+3. In the Apps Script editor: Deploy → Test deployments → Editor Add-on → create a test with a store
+   file made by Stockbox → Execute. In the sheet: Extensions → Stockbox → Buka Stockbox.
+4. The first save is refused: the backend does not know the add-on's OAuth client yet. Its public id is
+   in the function log (`unknown add-on`, field `audience`). Add it to `addonClientIds` in
+   `functions/src/config.ts` and deploy the backend again.
+
+The Google account in Sheets must have signed in to Stockbox on the web and belong to the store.
+
 ## Running the web app locally
 
 **Emulators (default, no Google account needed).** Without any environment file the web app talks to the local emulators and a stand-in for Google's pages:

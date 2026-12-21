@@ -4,6 +4,17 @@ export interface ApiRequest {
   path: string;
   query: Record<string, string | undefined>;
   headers: Record<string, string | undefined>;
+  body?: unknown;
+}
+/** An answer the caller can act on; `code` is what the web app and sidebar translate. */
+export class ApiError extends Error {
+  constructor(
+    readonly status: number,
+    readonly code: string,
+  ) {
+    super(code);
+    this.name = 'ApiError';
+  }
 }
 export interface ApiResponse {
   status: number;

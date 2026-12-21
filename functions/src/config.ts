@@ -3,18 +3,25 @@ export interface AppConfig {
   projectId: string;
   /** Origin of the web app; the browser reaches this API through `${appOrigin}/api/*`. */
   appOrigin: string;
+  /** Who may issue sidebar identity tokens: the add-on's own OAuth client (`aud`). */
+  addonClientIds: string[];
+  /** Overridden only in local mode. */
+  sheetsUrl?: string;
+  driveUrl?: string;
   google: { clientId: string; authUrl: string; tokenUrl: string; revokeUrl: string };
   /** Emulators with a `demo-` project: fake Google, local cipher, no cloud calls. */
   local: boolean;
 }
 
-const PROJECTS: Record<string, { appOrigin: string; clientId: string }> = {
-  'stockbox-umkm-dev': {
-    appOrigin: 'http://localhost:3000',
-    clientId: '124938905898-mv4j3uh1822llt36huvot9j4ojml5mm8.apps.googleusercontent.com',
-  },
-  // staging and prod: added with their OAuth clients (docs/env.md → Console steps).
-};
+const PROJECTS: Record<string, { appOrigin: string; clientId: string; addonClientIds: string[] }> =
+  {
+    'stockbox-umkm-dev': {
+      appOrigin: 'http://localhost:3000',
+      clientId: '124938905898-mv4j3uh1822llt36huvot9j4ojml5mm8.apps.googleusercontent.com',
+      addonClientIds: [], // docs/env.md → Sheets add-on
+    },
+    // staging and prod: added with their OAuth clients (docs/env.md → Console steps).
+  };
 
 const GOOGLE = {
   authUrl: 'https://accounts.google.com/o/oauth2/v2/auth',
@@ -36,6 +43,9 @@ export function loadConfig(env: Record<string, string | undefined> = process.env
         tokenUrl: `${fake}/token`,
         revokeUrl: `${fake}/revoke`,
       },
+      addonClientIds: ['fake-addon-client'],
+      sheetsUrl: fake,
+      driveUrl: fake,
       local: true,
     };
   }
@@ -44,6 +54,7 @@ export function loadConfig(env: Record<string, string | undefined> = process.env
   return {
     projectId,
     appOrigin: project.appOrigin,
+    addonClientIds: project.addonClientIds,
     google: { clientId: project.clientId, ...GOOGLE },
     local: false,
   };

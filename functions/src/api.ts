@@ -2,20 +2,25 @@ import { timingSafeEqual } from 'node:crypto';
 import type { Auth } from 'firebase-admin/auth';
 import { uidFor, type Accounts } from './accounts/accounts';
 import type { AppConfig } from './config';
+import { UnknownAddonError, type VerifyAddonToken } from './google/addon-token';
 import { DRIVE_FILE_SCOPE, randomToken, type GoogleOAuth } from './google/oauth';
 import {
+  ApiError,
   hostCookie,
   readCookie,
   safeReturnTo,
   type ApiRequest,
   type ApiResponse,
 } from './lib/http';
+import type { Actor, Stores } from './stores/stores';
 
 export interface ApiDeps {
   config: AppConfig;
   auth: Auth;
   accounts: Accounts;
   oauth: GoogleOAuth;
+  stores: Stores;
+  verifyAddonToken: VerifyAddonToken;
   /** Ids and error names only, never tokens, emails or business data (Invariant 2). */
   logError: (message: string, details: Record<string, string>) => void;
 }
@@ -43,6 +48,9 @@ const sameString = (a: string, b: string) => {
   return x.length === y.length && timingSafeEqual(x, y);
 };
 
+const bearer = (req: ApiRequest) => /^Bearer (.+)$/.exec(req.headers.authorization ?? '')?.[1];
+const nameOf = (name: unknown, email: unknown) => String(name || email || 'Pemilik').slice(0, 100);
+
 function parsePending(value: string | undefined): PendingSignIn | undefined {
   if (!value) return undefined;
   try {
@@ -53,7 +61,15 @@ function parsePending(value: string | undefined): PendingSignIn | undefined {
   }
 }
 
-export function createApi({ config, auth, accounts, oauth, logError }: ApiDeps) {
+export function createApi({
+  config,
+  auth,
+  accounts,
+  oauth,
+  stores,
+  verifyAddonToken,
+  logError,
+}: ApiDeps) {
   const pendingCookie = hostCookie(config.appOrigin, 'sb_signin');
   const handoffCookie = hostCookie(config.appOrigin, 'sb_handoff');
 
@@ -119,7 +135,7 @@ export function createApi({ config, auth, accounts, oauth, logError }: ApiDeps) 
   }
 
   async function deleteAccount(req: ApiRequest): Promise<ApiResponse> {
-    const idToken = /^Bearer (.+)$/.exec(req.headers.authorization ?? '')?.[1];
+    const idToken = bearer(req);
     if (!idToken) return error(401, 'not_signed_in');
     let user;
     try {
@@ -143,6 +159,47 @@ export function createApi({ config, auth, accounts, oauth, logError }: ApiDeps) 
     }
   }
 
+  /** Who is asking: the web app (Firebase session) or the Sheets sidebar (Google identity token). */
+  async function actorOf(req: ApiRequest): Promise<Actor> {
+    const token = bearer(req);
+    if (!token) throw new ApiError(401, 'not_signed_in');
+    if (req.headers['x-stockbox-surface'] !== 'sidebar') {
+      try {
+        const user = await auth.verifyIdToken(token, true);
+        return { uid: user.uid, name: nameOf(user.name, user.email), surface: 'web' };
+      } catch {
+        throw new ApiError(401, 'not_signed_in');
+      }
+    }
+    let uid: string;
+    try {
+      uid = uidFor(await verifyAddonToken(token));
+    } catch (e) {
+      if (e instanceof UnknownAddonError) logError('unknown add-on', { audience: e.audience });
+      throw new ApiError(401, 'not_signed_in');
+    }
+    try {
+      const user = await auth.getUser(uid);
+      return { uid, name: nameOf(user.displayName, user.email), surface: 'sidebar' };
+    } catch {
+      // Signed in to Google, but never opened Stockbox on the web.
+      throw new ApiError(401, 'no_account');
+    }
+  }
+
+  async function storeRoutes(req: ApiRequest): Promise<ApiResponse | undefined> {
+    if (req.method !== 'POST') return undefined;
+    if (req.path === '/stores') {
+      return { status: 201, body: await stores.create(await actorOf(req), req.body) };
+    }
+    const [, storeId, what] = /^\/stores\/(\w+)\/(products|stock)$/.exec(req.path) ?? [];
+    if (!storeId) return undefined;
+    const actor = await actorOf(req);
+    return what === 'products'
+      ? { status: 201, body: await stores.createProduct(actor, storeId, req.body) }
+      : { status: 200, body: await stores.moveStock(actor, storeId, req.body) };
+  }
+
   return async function handle(req: ApiRequest): Promise<ApiResponse> {
     switch (`${req.method} ${req.path}`) {
       case 'GET /auth/google/start':
@@ -153,8 +210,14 @@ export function createApi({ config, auth, accounts, oauth, logError }: ApiDeps) 
         return session(req);
       case 'POST /account/delete':
         return deleteAccount(req);
-      default:
-        return error(404, 'not_found');
+    }
+    try {
+      return (await storeRoutes(req)) ?? error(404, 'not_found');
+    } catch (e) {
+      if (e instanceof ApiError) return error(e.status, e.code);
+      const { name, message } = e as Error;
+      logError('store request failed', { path: req.path, error: name, message });
+      return error(500, 'try_again');
     }
   };
 }

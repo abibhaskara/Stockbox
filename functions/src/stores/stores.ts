@@ -1,0 +1,284 @@
+import { can, ID_PREFIX, lists, type StoreAction } from '@stockbox/contract';
+import { TEMPLATE_KEYS } from '@stockbox/contract/sheet';
+import {
+  buildTemplate,
+  chain,
+  DamagedFileError,
+  GENESIS,
+  httpSheetsClient,
+  newId,
+  nowIso,
+  SheetsError,
+  StoreFile,
+  type AuditEntry,
+  type Row,
+  type SheetsClient,
+  type SheetsRequest,
+} from '@stockbox/sheets-repo';
+import { FieldValue, type Firestore } from 'firebase-admin/firestore';
+import { z } from 'zod';
+import { NeedsReauthError, type Accounts } from '../accounts/accounts';
+import type { AppConfig } from '../config';
+import { ApiError } from '../lib/http';
+import { withStoreLock } from './store-lock';
+
+export type Surface = 'web' | 'sidebar';
+/** The person behind a request. `name` goes into the owner's own file only. */
+export interface Actor {
+  uid: string;
+  name: string;
+  surface: Surface;
+}
+
+const LIMIT = 1_000_000_000;
+const label = z.string().trim().min(1).max(100);
+/** Chosen by the client per tap, so a repeated request is recognised. */
+const key = z.string().regex(/^[\w-]{8,64}$/);
+const quantity = z.number().positive().max(LIMIT);
+const rupiah = z.int().min(0).max(LIMIT);
+
+const createStoreInput = z.object({ name: label, template: z.enum(TEMPLATE_KEYS) });
+const createProductInput = z.object({
+  key,
+  name: label,
+  unit: z.enum(lists.units),
+  price: rupiah.optional(),
+  cost: rupiah.optional(),
+  minStock: quantity.optional(),
+  initialStock: quantity.optional(),
+});
+const moveStockInput = z
+  .object({
+    key,
+    productId: z.string().max(64),
+    direction: z.enum(['in', 'out']),
+    qty: quantity,
+    reason: z.enum(lists.adjust_reasons).optional(),
+  })
+  .refine((v) => v.direction === 'in' || v.reason, 'Stock going out needs a reason');
+
+function parse<T>(schema: z.ZodType<T>, input: unknown): T {
+  const result = schema.safeParse(input);
+  if (!result.success) throw new ApiError(400, 'invalid_input');
+  return result.data;
+}
+
+export interface StoresDeps {
+  db: Firestore;
+  accounts: Accounts;
+  config: Pick<AppConfig, 'sheetsUrl' | 'driveUrl'>;
+}
+
+export class Stores {
+  constructor(private readonly deps: StoresDeps) {}
+
+  private doc(storeId: string) {
+    return this.deps.db.collection('databases').doc(storeId);
+  }
+
+  /** ADR-002: the owner's Google permission is used, whoever is asking. */
+  private client(ownerUid: string): SheetsClient {
+    let token: Promise<string> | undefined;
+    return httpSheetsClient({
+      accessToken: () => (token ??= this.deps.accounts.accessTokenFor(ownerUid)),
+      ...(this.deps.config.sheetsUrl ? { sheetsUrl: this.deps.config.sheetsUrl } : {}),
+      ...(this.deps.config.driveUrl ? { driveUrl: this.deps.config.driveUrl } : {}),
+    });
+  }
+
+  /** Builds the owner's file from a template and registers it. */
+  async create(actor: Actor, input: unknown) {
+    const { name, template } = parse(createStoreInput, input);
+    const storeId = newId('db');
+    const at = nowIso();
+    const client = this.client(actor.uid);
+    return this.explained(async () => {
+      const { create, requests } = buildTemplate({
+        storeId,
+        name,
+        template,
+        createdBy: actor.name,
+        createdAt: at,
+      });
+      const spreadsheetId = await client.create(create);
+      try {
+        const file = new StoreFile(client, spreadsheetId);
+        await file.write(requests);
+        const [first] = chain(GENESIS, [
+          {
+            id: newId(ID_PREFIX._audit),
+            at,
+            actor: actor.name,
+            surface: actor.surface,
+            action: 'store.create',
+            tab: '_meta',
+            row_id: storeId,
+          },
+        ]);
+        await file.write(await file.append('_audit', [first!]));
+        const batch = this.deps.db.batch();
+        batch.set(this.doc(storeId), {
+          ownerUid: actor.uid,
+          spreadsheetId,
+          name,
+          template,
+          schemaVersion: 1,
+          auditHead: first!.hash,
+          needsReauth: false,
+          createdAt: FieldValue.serverTimestamp(),
+        });
+        batch.set(this.doc(storeId).collection('members').doc(actor.uid), {
+          uid: actor.uid,
+          role: 'pemilik',
+        });
+        await batch.commit();
+      } catch (error) {
+        // Don't leave a half-built file in the owner's Drive.
+        await client.deleteFile(spreadsheetId).catch(() => {});
+        throw error;
+      }
+      return { storeId, spreadsheetId };
+    });
+  }
+
+  async createProduct(actor: Actor, storeId: string, input: unknown) {
+    const p = parse(createProductInput, input);
+    const id = newId(ID_PREFIX.products);
+    await this.write(actor, storeId, 'product.create', p.key, async (file, at) => {
+      const current = await file.read('products');
+      const same = (name: unknown) => String(name).trim().toLowerCase() === p.name.toLowerCase();
+      if (current.rows.some((r) => same(r.name))) throw new ApiError(409, 'name_taken');
+      const row: Row = {
+        id,
+        name: p.name,
+        kind: 'Dijual',
+        unit: p.unit,
+        price: p.price,
+        cost: p.cost,
+        min_stock: p.minStock,
+        uses_recipe: false,
+        active: true,
+        created_at: at,
+        updated_at: at,
+        rev: 1,
+      };
+      const requests = await file.insert('products', row, current);
+      const changes = [{ action: 'product.create', tab: 'products', row }];
+      if (p.initialStock) {
+        const movement = this.movement(actor, at, row, 'Awal', p.initialStock);
+        requests.push(...(await file.append('stock_movements', [movement])));
+        changes.push({ action: 'stock.initial', tab: 'stock_movements', row: movement });
+      }
+      return { requests, changes };
+    });
+    return { productId: id };
+  }
+
+  async moveStock(actor: Actor, storeId: string, input: unknown) {
+    const m = parse(moveStockInput, input);
+    await this.write(actor, storeId, 'stock.move', m.key, async (file, at) => {
+      const { rows } = await file.read('products');
+      const product = rows.find((r) => r.id === m.productId);
+      if (!product) throw new ApiError(404, 'product_not_found');
+      // Menu items with a recipe have no stock of their own (contract rule 8).
+      if (product.uses_recipe === true) throw new ApiError(409, 'uses_recipe');
+      const row =
+        m.direction === 'in'
+          ? this.movement(actor, at, product, 'Barang datang', m.qty)
+          : this.movement(actor, at, product, 'Keluar', -m.qty, m.reason);
+      return {
+        requests: await file.append('stock_movements', [row]),
+        changes: [{ action: `stock.${m.direction}`, tab: 'stock_movements', row }],
+      };
+    });
+    return { ok: true };
+  }
+
+  private movement(
+    actor: Actor,
+    at: string,
+    product: Row,
+    type: (typeof lists.movement_types)[number],
+    qty: number,
+    reason?: string,
+  ): Row {
+    return {
+      id: newId(ID_PREFIX.stock_movements),
+      at,
+      product_id: product.id,
+      product_name: product.name,
+      type,
+      qty,
+      unit: product.unit,
+      unit_cost: product.cost,
+      reason,
+      by: actor.name,
+      surface: actor.surface,
+    };
+  }
+
+  /** Every change to a store: permission, one writer at a time, one request with its audit rows. */
+  private async write(
+    actor: Actor,
+    storeId: string,
+    action: StoreAction,
+    requestKey: string,
+    prepare: (
+      file: StoreFile,
+      at: string,
+    ) => Promise<{
+      requests: SheetsRequest[];
+      changes: { action: string; tab: string; row: Row }[];
+    }>,
+  ): Promise<void> {
+    if (!/^db_\w{26}$/.test(storeId)) throw new ApiError(404, 'store_not_found');
+    const [store, member] = await Promise.all([
+      this.doc(storeId).get(),
+      this.doc(storeId).collection('members').doc(actor.uid).get(),
+    ]);
+    // Same answer for "does not exist" and "not yours".
+    if (!store.exists || !member.exists) throw new ApiError(404, 'store_not_found');
+    if (!can(member.get('role') as string, action)) throw new ApiError(403, 'not_allowed');
+
+    const client = this.client(store.get('ownerUid') as string);
+    const file = new StoreFile(client, store.get('spreadsheetId') as string);
+    const lastHash = async () => String((await file.read('_audit')).rows.at(-1)?.hash ?? '');
+    await this.explained(() =>
+      withStoreLock(this.deps.db, storeId, requestKey, lastHash, async ({ head, announce }) => {
+        const at = nowIso();
+        const { requests, changes } = await prepare(file, at);
+        const entries = changes.map(({ action, tab, row }): AuditEntry => ({
+          id: newId(ID_PREFIX._audit),
+          at,
+          actor: actor.name,
+          surface: actor.surface,
+          action,
+          tab,
+          row_id: String(row.id),
+          after: JSON.stringify(row),
+        }));
+        const audit = chain(head, entries);
+        requests.push(...(await file.append('_audit', audit)));
+        await announce(audit.at(-1)!.hash);
+        await file.write(requests);
+      }),
+    );
+  }
+
+  /** Turns Google's refusals into answers people can act on. */
+  private async explained<T>(work: () => Promise<T>): Promise<T> {
+    try {
+      return await work();
+    } catch (error) {
+      if (error instanceof NeedsReauthError) throw new ApiError(409, 'needs_reauth');
+      if (error instanceof DamagedFileError) throw new ApiError(409, 'file_damaged');
+      if (error instanceof SheetsError) {
+        if (error.status === 403 || error.status === 404) {
+          throw new ApiError(409, 'file_unavailable');
+        }
+        if (error.status === 429) throw new ApiError(503, 'busy');
+      }
+      throw error;
+    }
+  }
+}

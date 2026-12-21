@@ -49,9 +49,8 @@
     "greeting": "Hello, {name}",
     "noStore": "No store yet",
     "emptyTitle": "No store yet",
-    "emptyBody": "Soon you can create your first store here.",
+    "emptyBody": "Create your first store. It only needs a name and a type.",
     "createStore": "Create a store",
-    "soon": "Coming soon",
     "stores": "Your stores",
     "loadFailed": "Your stores could not be opened. Your data is safe. Reload this page.",
     "reauthTitle": "The owner needs to sign in again",
@@ -78,5 +77,27 @@
     "deleteFailed": "Your account is not fully deleted yet. Try again in a moment.",
     "deleted": "Your account has been deleted",
     "deletedBody": "Your Google Sheets files are still in your Google Drive."
+  },
+  "newStore": {
+    "title": "Create a store",
+    "body": "We create a Google Sheets file for your store. The file is yours.",
+    "kind": "Type of business",
+    "retail": "Shop",
+    "retailHint": "Finished goods, sold by the piece",
+    "fnb": "Food & drinks",
+    "fnbHint": "With ingredients and recipes",
+    "blank": "Something else",
+    "blankHint": "Start empty",
+    "name": "Store name",
+    "namePlaceholder": "Example: Sari Coffee",
+    "nameMissing": "Enter the store name first",
+    "create": "Create store",
+    "working": "Creating the store file in your Google Drive. This usually takes under 10 seconds.",
+    "failed": "The store file was not created. Nothing was saved. Try again in a moment.",
+    "needsReauth": "The Google permission no longer works. Sign in again, then create the store.",
+    "doneTitle": "Your store is ready",
+    "doneBody": "The file “{name}” is in your Google Drive.",
+    "openSheet": "Open in Google Sheets",
+    "toHome": "Go to Home"
   }
 }

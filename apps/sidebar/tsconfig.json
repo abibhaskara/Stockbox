@@ -2,7 +2,7 @@
   "extends": "@stockbox/config/tsconfig.react.json",
   "compilerOptions": {
     "jsxImportSource": "preact",
-    "types": ["vite/client"]
+    "types": ["vite/client", "node"]
   },
-  "include": ["src", "vite.config.ts"]
+  "include": ["*.ts", "src", "test", "vite.config.ts"]
 }

@@ -7,8 +7,10 @@ import { Accounts } from './accounts/accounts';
 import { createApi } from './api';
 import { loadConfig } from './config';
 import { kmsCipher, localCipher, secretReader } from './google/cloud';
+import { addonTokenVerifier } from './google/addon-token';
 import { GoogleOAuth } from './google/oauth';
 import { healthPayload } from './health';
+import { Stores } from './stores/stores';
 
 // Jakarta region; runs as the least-privilege account from infra/provision.sh.
 setGlobalOptions({
@@ -34,12 +36,16 @@ function getHandler() {
       : secretReader(config.projectId, 'google-oauth-client-secret'),
   );
   const cipher = config.local ? localCipher() : kmsCipher(config.projectId);
-  const accounts = new Accounts({ auth, db: getFirestore(), oauth, cipher });
+  const db = getFirestore();
+  db.settings({ ignoreUndefinedProperties: true });
+  const accounts = new Accounts({ auth, db, oauth, cipher });
   handler = createApi({
     config,
     auth,
     accounts,
     oauth,
+    stores: new Stores({ db, accounts, config }),
+    verifyAddonToken: addonTokenVerifier(config),
     logError: (message, details) => logger.error(message, details),
   });
   return handler;
@@ -53,7 +59,12 @@ export const api = onRequest({ invoker: 'public' }, async (req, res) => {
     method: req.method,
     path: req.path,
     query: Object.fromEntries(Object.entries(req.query).map(([k, v]) => [k, first(v)])),
-    headers: { cookie: req.headers.cookie, authorization: req.headers.authorization },
+    headers: {
+      cookie: req.headers.cookie,
+      authorization: req.headers.authorization,
+      'x-stockbox-surface': first(req.headers['x-stockbox-surface']),
+    },
+    body: req.body as unknown,
   });
   res.status(response.status).set({
     'Cache-Control': 'no-store',
