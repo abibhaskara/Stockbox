@@ -193,7 +193,7 @@ export function createApi({
       return { status: 201, body: await stores.create(await actorOf(req), req.body) };
     }
     const [, storeId, what] =
-      /^\/stores\/(\w+)\/(products|stock|check|repair)$/.exec(req.path) ?? [];
+      /^\/stores\/(\w+)\/(products|stock|check|repair|remove-samples)$/.exec(req.path) ?? [];
     if (!storeId) return undefined;
     const actor = await actorOf(req);
     switch (what) {
@@ -203,6 +203,8 @@ export function createApi({
         return { status: 200, body: await stores.moveStock(actor, storeId, req.body) };
       case 'check':
         return { status: 200, body: await stores.check(actor, storeId) };
+      case 'remove-samples':
+        return { status: 200, body: await stores.removeSamples(actor, storeId, req.body) };
       default:
         return { status: 200, body: await stores.repair(actor, storeId, req.body) };
     }

@@ -1,6 +1,6 @@
 'use client';
 
-import { Alert, Button, cn, Field, focusRing, Input } from '@stockbox/ui';
+import { Alert, Button, Checkbox, cn, Field, focusRing, Input } from '@stockbox/ui';
 import { CheckCircle2, ExternalLink, Shapes, ShoppingBasket, Utensils } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
@@ -25,6 +25,7 @@ export default function NewStorePage() {
   const { open } = useStores();
   const [template, setTemplate] = useState<(typeof TEMPLATES)[number]['key']>('retail');
   const [name, setName] = useState('');
+  const [withSamples, setWithSamples] = useState(false);
   const [missing, setMissing] = useState(false);
   const [state, setState] = useState<State>('idle');
 
@@ -39,7 +40,11 @@ export default function NewStorePage() {
           Authorization: `Bearer ${await user.getIdToken()}`,
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({ name: name.trim(), template }),
+        body: JSON.stringify({
+          name: name.trim(),
+          template,
+          withSamples: withSamples && template !== 'blank',
+        }),
       });
       const body = (await res.json()) as {
         storeId?: string;
@@ -121,6 +126,17 @@ export default function NewStorePage() {
           }}
         />
       </Field>
+      {template === 'blank' ? null : (
+        <div className="flex flex-col">
+          <Checkbox
+            label={t('withSamples')}
+            checked={withSamples}
+            disabled={state === 'working'}
+            onCheckedChange={(checked) => setWithSamples(checked === true)}
+          />
+          <p className="text-caption text-muted-foreground">{t('withSamplesHint')}</p>
+        </div>
+      )}
       {state === 'failed' ? <Alert variant="destructive" title={t('failed')} /> : null}
       {state === 'needs_reauth' ? (
         <Alert

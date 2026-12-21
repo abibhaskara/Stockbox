@@ -105,6 +105,30 @@ test('create a store: name and type, then a link to the file', async ({ page }) 
   await expect(page.getByRole('banner')).toContainText('Toko Kopi Sari');
 });
 
+test('a store with example products, removed in one go', async ({ page }) => {
+  await signIn(page, newEmail());
+  await page.goto('/toko/baru');
+  await page.getByLabel('Nama toko').fill('Toko Coba');
+  await page.getByRole('radio', { name: /Lainnya/ }).check();
+  await expect(page.getByLabel('Isi data contoh')).toBeHidden(); // nothing fits an unknown trade
+  await page.getByRole('radio', { name: /Toko atau warung/ }).check();
+  await page.getByLabel('Isi data contoh').check();
+  await page.getByRole('button', { name: 'Buat toko' }).click();
+  await page.getByRole('link', { name: 'Ke Beranda' }).click();
+
+  await expect(page.getByText('Toko ini berisi data contoh')).toBeVisible();
+  await page.getByRole('button', { name: 'Hapus data contoh' }).click();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog).toContainText('Barang Anda sendiri');
+  const { violations } = await new AxeBuilder({ page }).analyze();
+  expect(violations.filter((v) => v.impact === 'serious' || v.impact === 'critical')).toEqual([]);
+  await dialog.getByRole('button', { name: 'Hapus' }).click();
+  await expect(page.getByText('Data contoh sudah dihapus')).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole('heading', { name: 'Toko Coba' })).toBeVisible();
+  await expect(page.getByText('Toko ini berisi data contoh')).toBeHidden();
+});
+
 async function createStore(page: Page, name: string) {
   await page.goto('/toko/baru');
   await page.getByLabel('Nama toko').fill(name);

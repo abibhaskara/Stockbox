@@ -95,7 +95,9 @@
     "doneTitle": "Toko Anda siap",
     "doneBody": "File “{name}” sudah ada di Google Drive Anda.",
     "openSheet": "Buka di Google Sheets",
-    "toHome": "Ke Beranda"
+    "toHome": "Ke Beranda",
+    "withSamples": "Isi data contoh",
+    "withSamplesHint": "Beberapa barang contoh untuk dicoba. Bisa dihapus sekali klik."
   },
   "stores": {
     "title": "Toko Anda",
@@ -116,5 +118,18 @@
       "kasir": "Kasir",
       "lihat": "Hanya melihat"
     }
+  },
+  "samples": {
+    "title": "Toko ini berisi data contoh",
+    "body": "Barang bertanda “(contoh)” hanya untuk dicoba. Hapus kalau Anda siap mencatat barang sendiri.",
+    "remove": "Hapus data contoh",
+    "confirmTitle": "Hapus data contoh?",
+    "confirmBody": "Barang contoh dan catatan stoknya dihapus dari file toko. Barang Anda sendiri, dan contoh yang sudah Anda ubah, tetap ada.",
+    "confirm": "Hapus",
+    "cancel": "Batal",
+    "removed": "Data contoh sudah dihapus",
+    "kept": "{count} barang contoh yang sudah diubah atau masih dipakai tetap ada.",
+    "failed": "Data contoh belum terhapus. Coba lagi sebentar lagi.",
+    "needsReauth": "Pemilik perlu masuk lagi di Stockbox. Data toko aman."
   }
 }

@@ -6,9 +6,13 @@ import {
   checkFile,
   GENESIS,
   httpSheetsClient,
+  insertSamples,
   newId,
   nowIso,
+  removeSamples,
   repairFile,
+  SAMPLE_ACTION,
+  sampleRows,
   StoreFile,
   type Row,
 } from '../src';
@@ -162,4 +166,66 @@ describe.skipIf(!token).concurrent('real Google Sheets', () => {
     },
     220_000,
   );
+
+  it('samples: calculates their stock, and still counts right after they are removed', async () => {
+    const client = httpSheetsClient({
+      accessToken: async () => token!,
+      fetch: viaProject,
+      sleep: patiently,
+    });
+    const at = nowIso();
+    const about = { storeId: newId('db'), createdBy: 'tes', createdAt: at };
+    const name = 'Stockbox tes otomatis contoh';
+    const { create, requests } = buildTemplate({ ...about, name, template: 'fnb' });
+    const id = await client.create(create);
+    const open = () => new StoreFile(client, id);
+    const stock = async () =>
+      Object.fromEntries((await open().read('products')).rows.map((r) => [r.name, r.on_hand]));
+    try {
+      await client.batchUpdate(id, requests);
+      const samples = sampleRows('fnb', { at, by: 'tes', surface: 'web' });
+      const audit = samples.map(({ tab, row }) => ({
+        id: newId('aud'),
+        at,
+        actor: 'tes',
+        surface: 'web',
+        action: SAMPLE_ACTION,
+        tab,
+        row_id: String(row.id),
+        after: JSON.stringify(row),
+      }));
+      const file = open();
+      await file.write([
+        ...(await insertSamples(file, samples)),
+        ...(await file.append('_audit', chain(GENESIS, audit))),
+      ]);
+      expect(await stock()).toEqual({
+        'Biji kopi (contoh)': 2000,
+        'Susu (contoh)': 2000,
+        'Gula aren (contoh)': 1500,
+        'Gelas plastik (contoh)': 200,
+        'Kopi susu gula aren (contoh)': undefined,
+        'Pisang goreng (contoh)': 10,
+      });
+
+      const found = await removeSamples(file);
+      expect(found.kept).toBe(0);
+      await file.write(found.requests);
+      const real: Row = { id: newId('brg'), name: 'Asli', unit: 'pcs', active: true, rev: 1 };
+      const move: Row = { id: newId('mut'), at, product_id: real.id, type: 'Awal', qty: 7 };
+      const after = open();
+      const products = await after.read('products');
+      expect(products.rows).toEqual([]);
+      await after.write([
+        ...(await after.insert('products', real, products)),
+        ...(await after.append('stock_movements', [move])),
+      ]);
+      expect(await stock()).toEqual({ Asli: 7 });
+      expect(await checkFile(client, open(), 'fnb')).toEqual([]);
+    } catch (error) {
+      await client.deleteFile(id).catch((e: Error) => console.error(`${name}: ${e.message}`));
+      throw error;
+    }
+    await client.deleteFile(id);
+  }, 220_000);
 });
