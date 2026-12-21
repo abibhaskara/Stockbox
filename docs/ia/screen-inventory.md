@@ -18,7 +18,7 @@ Status: ✅ designed in FigCraft (`docs/design-system/stockbox-design-system.fig
 | D10 Resep menu | Ingredients per menu | Simpan resep | Resep, Produk | P A | 03 | ✅ |
 | D11 Detail bahan | Ingredient, unit conversion, history | Barang datang | Produk, Stok | P A S L | 03, 05 | ✅ |
 | Consent explainer | Explain `drive.file` before Google | Lanjut ke Google | — | — | 01 | ⬜ |
-| Daftar toko | Pick / create store | Buka toko | Akun | P A S L | 04 | ⬜ |
+| Daftar toko | Pick / create store | Buka toko | Akun | P A S L | 04 | ⬜ (built without a design, `/toko`) |
 | Creating progress | Honest build steps | — | — | P | 02 | ⬜ |
 | Form barang | Add/edit product | Simpan | Produk | P A | 03 | ✅ D12 |
 | Impor barang | Paste/CSV → map → preview | Impor | Produk | P A | 03 | ⬜ |

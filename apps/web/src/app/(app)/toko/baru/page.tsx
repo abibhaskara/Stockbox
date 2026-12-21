@@ -6,6 +6,7 @@ import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useState, type FormEvent } from 'react';
 import { useSession } from '@/components/session';
+import { useStores } from '@/components/stores';
 import { googleSignInUrl, sheetUrl } from '@/lib/paths';
 
 const TEMPLATES = [
@@ -21,6 +22,7 @@ export default function NewStorePage() {
   const t = useTranslations('newStore');
   const tCommon = useTranslations('common');
   const { user } = useSession();
+  const { open } = useStores();
   const [template, setTemplate] = useState<(typeof TEMPLATES)[number]['key']>('retail');
   const [name, setName] = useState('');
   const [missing, setMissing] = useState(false);
@@ -39,9 +41,15 @@ export default function NewStorePage() {
         },
         body: JSON.stringify({ name: name.trim(), template }),
       });
-      const body = (await res.json()) as { spreadsheetId?: string; error?: string };
-      if (res.ok && body.spreadsheetId) setState({ spreadsheetId: body.spreadsheetId });
-      else setState(body.error === 'needs_reauth' ? 'needs_reauth' : 'failed');
+      const body = (await res.json()) as {
+        storeId?: string;
+        spreadsheetId?: string;
+        error?: string;
+      };
+      if (res.ok && body.storeId && body.spreadsheetId) {
+        open(body.storeId); // the new store is the one to work in now
+        setState({ spreadsheetId: body.spreadsheetId });
+      } else setState(body.error === 'needs_reauth' ? 'needs_reauth' : 'failed');
     } catch {
       setState('failed');
     }

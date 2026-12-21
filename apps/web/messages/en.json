@@ -47,15 +47,12 @@
   "dashboard": {
     "title": "Home",
     "greeting": "Hello, {name}",
-    "noStore": "No store yet",
-    "emptyTitle": "No store yet",
-    "emptyBody": "Create your first store. It only needs a name and a type.",
-    "createStore": "Create a store",
-    "stores": "Your stores",
-    "loadFailed": "Your stores could not be opened. Your data is safe. Reload this page.",
     "reauthTitle": "The owner needs to sign in again",
     "reauthBody": "The Google permission no longer works. Your store data is safe in Google Sheets.",
-    "reauthAction": "Sign in again"
+    "reauthAction": "Sign in again",
+    "openSheet": "Open in Google Sheets",
+    "recordInSheet": "Record stock from Google Sheets on a computer: open the Extensions menu, choose Stockbox, then Buka Stockbox.",
+    "staffSoon": "You are a member of this store. Recording on the web is not available yet."
   },
   "account": {
     "menu": "Account menu",
@@ -99,5 +96,25 @@
     "doneBody": "The file “{name}” is in your Google Drive.",
     "openSheet": "Open in Google Sheets",
     "toHome": "Go to Home"
+  },
+  "stores": {
+    "title": "Your stores",
+    "create": "Create a store",
+    "open": "Open store",
+    "openNamed": "Open store {name}",
+    "sheetOf": "Google Sheets of {name}, new tab",
+    "opened": "Open now",
+    "choose": "Choose a store",
+    "needsReauth": "The owner needs to sign in again",
+    "emptyTitle": "No store yet",
+    "emptyBody": "Create your first store. It only needs a name and a type.",
+    "loadFailed": "Your stores could not be opened. Your data is safe. Reload this page.",
+    "role": {
+      "pemilik": "Owner",
+      "admin": "Admin",
+      "staf": "Staff",
+      "kasir": "Cashier",
+      "lihat": "View only"
+    }
   }
 }

@@ -101,5 +101,44 @@ test('create a store: name and type, then a link to the file', async ({ page }) 
     /docs\.google\.com\/spreadsheets\/d\/fake-/,
   );
   await page.getByRole('link', { name: 'Ke Beranda' }).click();
-  await expect(page.getByText('Toko Kopi Sari')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Toko Kopi Sari' })).toBeVisible();
+  await expect(page.getByRole('banner')).toContainText('Toko Kopi Sari');
+});
+
+async function createStore(page: Page, name: string) {
+  await page.goto('/toko/baru');
+  await page.getByLabel('Nama toko').fill(name);
+  await page.getByRole('button', { name: 'Buat toko' }).click();
+  await expect(page.getByRole('heading', { name: 'Toko Anda siap' })).toBeVisible();
+}
+
+test('several stores: choose one, switch from the header, and keep the choice', async ({
+  page,
+}) => {
+  await signIn(page, newEmail());
+  await createStore(page, 'Warung Dua');
+  await createStore(page, 'Kedai Satu');
+  await page.goto('/beranda');
+  const header = page.getByRole('banner');
+  await expect(header).toContainText('Kedai Satu'); // the newest one was opened
+
+  await header.getByRole('button', { name: /Ganti toko/ }).click();
+  await expect(page).toHaveURL(/\/toko$/);
+  await expect(page.getByRole('heading', { level: 2 })).toHaveText(['Kedai Satu', 'Warung Dua']);
+  await expect(page.getByRole('listitem').filter({ hasText: 'Kedai Satu' })).toContainText(
+    'Sedang dibuka',
+  );
+  const { violations } = await new AxeBuilder({ page }).analyze();
+  expect(violations.filter((v) => v.impact === 'serious' || v.impact === 'critical')).toEqual([]);
+
+  await page.getByRole('button', { name: 'Buka toko Warung Dua' }).click();
+  await expect(page).toHaveURL(/\/beranda$/);
+  await page.reload();
+  await expect(header).toContainText('Warung Dua');
+
+  // On a new device nothing is chosen yet: ask first.
+  await page.evaluate(() => localStorage.clear());
+  await page.reload();
+  await expect(page).toHaveURL(/\/toko$/);
+  await expect(header).toContainText('Pilih toko');
 });
