@@ -1,4 +1,6 @@
 /** @jsxImportSource react */
+'use client';
+
 import { Check, Minus } from 'lucide-react';
 import { Checkbox as CheckboxPrimitive } from 'radix-ui';
 import { useId, type ComponentProps, type ReactNode } from 'react';

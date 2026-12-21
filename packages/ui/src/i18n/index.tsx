@@ -1,4 +1,6 @@
 /** @jsxImportSource react */
+'use client';
+
 import { createContext, useContext, useMemo, type ReactNode } from 'react';
 import { en } from './en';
 import { id, type UiStringKey, type UiStrings } from './id';

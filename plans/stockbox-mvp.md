@@ -282,7 +282,7 @@ firebase emulators:exec --only firestore "echo ok"
 **Exit criteria:** CI green on PR; tokens.css generated; contract package exports a zod schema per tab; flags package tested.
 **Rollback:** delete the repo directories except `docs/` and `plans/`.
 
-### Step 5.5 — Cloud provisioning (dev / staging / prod) `[~]` *(2026-12-21: branch `step-055-infra`; open items in the changelog)*
+### Step 5.5 — Cloud provisioning (dev / staging / prod) `[~]` *(2026-12-21: PR #3 merged; open items in the changelog)*
 **Model:** strongest · **Depends on:** 5 · **Parallel with:** 6 · **Branch:** `step-055-infra`
 
 **Context brief:** Nothing in GCP/Firebase exists yet. Steps 7, 8, 14, 16 and 17 need projects, OAuth clients, keys and secrets. Provision reproducibly (Terraform preferred; otherwise an idempotent `infra/provision.sh` runbook using `gcloud`/`firebase`). Region: `asia-southeast2` (Jakarta) where available; record per-service regions (Vertex Gemini model availability may require another region — note the cross-border implication for Step 20.1).
@@ -310,14 +310,14 @@ firebase emulators:exec --only firestore "echo ok"
 **Exit criteria:** every component in components.md exists with tests; sidebar bundle including ui < 250 KB gzipped.
 **Rollback:** revert PR.
 
-### Step 7 — Auth, Google OAuth & account model `[ ]`
+### Step 7 — Auth, Google OAuth & account model `[~]` *(2026-12-21: PR #4; real Google sign-in on dev works)*
 **Model:** strongest · **Depends on:** 5.5 · **Parallel with:** 6 · **Branch:** `step-07-auth`
 
 **Context brief:** Users sign in with Google. We need (1) Firebase Auth identity, (2) Google OAuth with scope `drive.file` (+ `openid email profile`) and an **offline refresh token** for server-side Sheets access (ADR-002), stored encrypted with Cloud KMS — never in Firestore plaintext, never sent to the client. Firestore holds metadata only (ADR-001). Project ids and OAuth client ids are in `docs/env.md` (Step 5.5). **One consent prompt only:** a single server-side authorization-code flow, after which the function mints a Firebase **custom token** — do not also use Firebase's Google sign-in popup.
 
 **Tasks:**
 1. OAuth authorization-code flow handled by a Cloud Function (`/auth/google/callback`), PKCE, `state` CSRF check, `access_type=offline`; mint Firebase custom token; store refresh token ciphertext (KMS key `refresh-tokens`) in Firestore `users/{uid}/private/google` (rules: no client read).
-2. Firestore collections: `users/{uid}` (profile, locale, plan), `databases/{dbId}` (ownerUid, spreadsheetId, name, template, schemaVersion, createdAt), `databases/{dbId}/members/{uid}` (role), `usage/{uid}/{yyyymm}`.
+2. Firestore collections: `users/{uid}` (profile, locale, plan), `databases/{dbId}` (ownerUid, spreadsheetId, name, template, schemaVersion, createdAt), `databases/{dbId}/members/{uid}` (role), `usage/{uid}/months/{yyyymm}`.
 3. Security rules + emulator tests: users read only their own docs; members read database docs they belong to.
 4. Token revocation handling: on `invalid_grant`, mark database `needsReauth`, notify owner.
 5. Web: pre-consent explainer (moment #1 in `docs/journey/moments-that-matter.md`), sign-in page, session handling, protected routes, account menu, sign out, "delete my account" (UU PDP right to erasure — revokes the Google refresh token, destroys its KMS ciphertext, unlinks WhatsApp numbers, deletes Firestore metadata; spreadsheets remain the user's).
@@ -561,6 +561,7 @@ Rationale: QRIS on the free plan costs Stockbox nothing (store's own Midtrans) a
 - Every mutation adds a line to the changelog below.
 
 ## Changelog
+- 2026-12-21 — Step 7 built: `functions` API (`/auth/google/start`, `/auth/google/callback`, `/auth/session`, `/account/delete`), Firestore rules with allow+deny tests, revocation handling, web sign-in, explainer, account and delete-account pages. Choices: uid = `google_<sub>`; usage path is `usage/{uid}/months/{yyyymm}` (Firestore needs an even number of segments); cashier PIN hashes must sit in a subcollection of `members/{uid}` without a rule; permission is asked again only when no stored token exists. **Follow-ups:** Step 17 adds email/WhatsApp notice for `needsReauth` (web banner today) and WhatsApp unlinking to `Accounts.deleteAccount`. Dev backend deployed with `infra/deploy-backend.sh` (gcloud, because `firebase deploy` cannot install workspace packages); client secret rotated; first real sign-in done, refresh token stored as KMS ciphertext.
 - 2026-12-21 — Step 5.5: projects `stockbox-umkm-dev/-staging/-prod` provisioned with the idempotent `infra/provision.sh` (gcloud script instead of Terraform: no state backend to look after for three small projects). Dev has its OAuth consent screen (In production, unverified), web client and client secret; home + privacy pages on Firebase Hosting (`infra/deploy-site.mjs`) because Google requires a home page to publish. **Still open:** rotate the dev client secret before Step 7 sign-in is used; consent screen + web client for staging (prod before launch); test Google account and `TEST_GOOGLE_REFRESH_TOKEN` (needs the Step 7 sign-in); Apps Script binding (Step 14); own domain + brand verification before launch.
 - 2026-12-21 — Step 6 merged (PR #2, squash). Billing decision made (open decision 6).
 - 2026-12-21 — Step 6 built: `packages/ui` (TypeScript source, Radix + cva + lucide + sonner + cmdk + react-day-picker + TanStack Virtual) with every components.md component incl. IconButton, PlanCard (DraftActionCard `steps`), EmptyState ghost rows, sidebar parts and Logo; `formatIDR`/`parseIdNumber` (integer rupiah, accepts `12,5rb`); built-in strings via `UiProvider` (id default, en). `/design` living style guide (`?theme=&density=`); 61 Vitest tests incl. axe; Playwright `design-a11y` runs axe (contrast included) in Light/Dark × Touch/Desktop/Compact on desktop + mobile, now in CI. Sidebar runs the same components on preact/compat: 27 KB gz today, 126 KB gz with every component (budget 250). Notes: SyncIndicator kept as a component but TopBar omits it by default (patterns.md removed the global indicator); the mobile card list is not virtualized yet (revisit in Step 11 if stock lists get long).

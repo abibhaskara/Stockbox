@@ -1,4 +1,6 @@
 /** @jsxImportSource react */
+'use client';
+
 import { Check, ChevronDown } from 'lucide-react';
 import { Select as SelectPrimitive } from 'radix-ui';
 import { useState, type ReactNode } from 'react';

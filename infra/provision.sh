@@ -21,6 +21,7 @@ if [[ "${1:-}" == "--check" ]]; then CHECK_ONLY=1; shift; fi
 APIS=(
   firebase.googleapis.com
   firebasehosting.googleapis.com
+  firebaserules.googleapis.com
   identitytoolkit.googleapis.com
   firestore.googleapis.com
   sheets.googleapis.com
@@ -159,6 +160,19 @@ ensure_firebase() {
   return 1
 }
 
+# Turns on Firebase Authentication. No provider is enabled: people sign in with custom tokens only.
+ensure_auth() {
+  step "Firebase Authentication"
+  local base="https://identitytoolkit.googleapis.com" headers status
+  headers=(-H "Authorization: Bearer $(gcloud auth print-access-token)" -H "x-goog-user-project: $PROJECT")
+  status="$(curl -sS -m 30 -o /dev/null -w '%{http_code}' "${headers[@]}" "$base/admin/v2/projects/$PROJECT/config")"
+  if [[ "$status" == 200 ]]; then log "on"; return 0; fi
+  if [[ $CHECK_ONLY == 1 ]]; then log "would turn on (GET returned $status)"; return 0; fi
+  curl -sS -m 30 --fail-with-body -X POST "${headers[@]}" -H 'Content-Type: application/json' -d '{}' \
+    "$base/v2/projects/$PROJECT/identityPlatform:initializeAuth" >/dev/null
+  log "turned on"
+}
+
 ensure_firestore() {
   step "Firestore ($REGION)"
   if gcloud firestore databases describe --database='(default)' --project "$PROJECT" >/dev/null 2>&1; then
@@ -197,7 +211,7 @@ ensure_runtime_sa() {
   fi
   local member="serviceAccount:$sa" role key pids=()
   # One policy per project: bind these one after another to avoid write conflicts.
-  for role in roles/datastore.user roles/cloudtasks.enqueuer roles/aiplatform.user roles/logging.logWriter; do
+  for role in roles/datastore.user roles/firebaseauth.admin roles/cloudtasks.enqueuer roles/aiplatform.user roles/logging.logWriter; do
     bind "$role" "$member" projects "$PROJECT"
   done
   # Signs Firebase custom tokens as itself only, not as every account in the project.
@@ -244,6 +258,7 @@ for ENV in "$@"; do
   wait_all "$p2" "$p3"
   ensure_runtime_sa
   ensure_secrets
-  wait_all "$p1" # last, so a Firebase terms problem does not block the rest
+  wait_all "$p1" # late, so a Firebase terms problem does not block the rest
+  ensure_auth
 done
 echo; echo "Done. Next: console steps in docs/env.md (OAuth consent screen + web client)."

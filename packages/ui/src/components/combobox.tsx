@@ -1,4 +1,6 @@
 /** @jsxImportSource react */
+'use client';
+
 import { Command } from 'cmdk';
 import { Check, ChevronDown, Plus, Search } from 'lucide-react';
 import { useState, type ReactNode } from 'react';

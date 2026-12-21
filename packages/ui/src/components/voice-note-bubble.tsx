@@ -1,4 +1,6 @@
 /** @jsxImportSource react */
+'use client';
+
 import { Pause, Play } from 'lucide-react';
 import { useUi } from '../i18n';
 import { cn, focusRing } from '../lib/cn';

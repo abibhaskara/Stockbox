@@ -1,4 +1,6 @@
 /** @jsxImportSource react */
+'use client';
+
 import { Calendar as CalendarIcon, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useState } from 'react';
 import { DayPicker } from 'react-day-picker';

@@ -6,7 +6,77 @@
   "home": {
     "headline": "Stock & sales in order, right in your Google Sheets",
     "body": "Track products, receipts and who still owes you. Your data stays yours.",
-    "signIn": "Sign in with Google",
-    "soon": "Coming soon"
+    "signIn": "Sign in with Google"
+  },
+  "common": {
+    "signInGoogle": "Sign in with Google",
+    "back": "Back",
+    "tryAgain": "Try again",
+    "loading": "One moment…"
+  },
+  "signIn": {
+    "title": "Sign in to Stockbox",
+    "body": "Use your Google account. No new password needed.",
+    "next": "Next, we explain the permission first."
+  },
+  "consent": {
+    "title": "Stockbox only opens files it created",
+    "body": "Google will ask for permission. Here is what it means for you:",
+    "canTitle": "What Stockbox can do",
+    "can1": "Create your store file in your Google Drive",
+    "can2": "Fill in and read that file, or a file you pick yourself",
+    "can3": "See your account name, email and photo",
+    "cannotTitle": "What Stockbox cannot do",
+    "cannot1": "Open photos, documents or other files in your Drive",
+    "cannot2": "Read your Gmail or contacts",
+    "continue": "Continue to Google",
+    "tick": "If you see a checkbox for Google Drive, please tick it. Without it, your store file cannot be created.",
+    "wrongAccount": "More than one Google account? You can choose on the next screen."
+  },
+  "signInError": {
+    "deniedTitle": "Permission is needed to create your file",
+    "deniedBody": "Nothing was created or changed. Press Continue to Google when you are ready.",
+    "fileTitle": "The Google Drive box was not ticked",
+    "fileBody": "Your account was not created. Try again and tick the Google Drive box.",
+    "retryTitle": "Sign-in did not work",
+    "retryBody": "Your data is safe. Please try once more."
+  },
+  "finish": {
+    "working": "Getting your account ready…"
+  },
+  "dashboard": {
+    "title": "Home",
+    "greeting": "Hello, {name}",
+    "noStore": "No store yet",
+    "emptyTitle": "No store yet",
+    "emptyBody": "Soon you can create your first store here.",
+    "createStore": "Create a store",
+    "soon": "Coming soon",
+    "stores": "Your stores",
+    "loadFailed": "Your stores could not be opened. Your data is safe. Reload this page.",
+    "reauthTitle": "The owner needs to sign in again",
+    "reauthBody": "The Google permission no longer works. Your store data is safe in Google Sheets.",
+    "reauthAction": "Sign in again"
+  },
+  "account": {
+    "menu": "Account menu",
+    "title": "Account",
+    "settings": "Account settings",
+    "signOut": "Sign out",
+    "signedInAs": "Signed in as",
+    "plan": "Plan",
+    "planFree": "Free",
+    "planPaid": "Paid",
+    "deleteTitle": "Delete account",
+    "deleteBody": "Deletes your Stockbox account for good. Your Google Sheets files stay yours.",
+    "deleteAction": "Delete my account",
+    "confirmTitle": "Delete your Stockbox account?",
+    "confirmBody": "Your account, store list and staff access are deleted right away. The Google permission is withdrawn too. Your Google Sheets files stay in your Drive.",
+    "confirmAction": "Delete account",
+    "cancel": "Cancel",
+    "reauthNeeded": "To keep you safe, sign in once more before deleting your account.",
+    "deleteFailed": "Your account is not fully deleted yet. Try again in a moment.",
+    "deleted": "Your account has been deleted",
+    "deletedBody": "Your Google Sheets files are still in your Google Drive."
   }
 }

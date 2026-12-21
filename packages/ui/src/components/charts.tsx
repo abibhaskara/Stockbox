@@ -1,4 +1,6 @@
 /** @jsxImportSource react */
+'use client';
+
 import { useUi } from '../i18n';
 import { cn } from '../lib/cn';
 

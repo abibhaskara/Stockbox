@@ -48,7 +48,11 @@ export type ParseMode = 'money' | 'quantity';
  * Returns `null` when the text is not a number, or when money would not be whole rupiah.
  */
 export function parseIdNumber(input: string, mode: ParseMode = 'money'): number | null {
-  let text = input.trim().toLowerCase().replace(/\s+/g, '').replace(/^rp\.?/, '');
+  let text = input
+    .trim()
+    .toLowerCase()
+    .replace(/\s+/g, '')
+    .replace(/^rp\.?/, '');
   let negative = false;
   if (/^[-\u2212]/.test(text)) {
     negative = true;

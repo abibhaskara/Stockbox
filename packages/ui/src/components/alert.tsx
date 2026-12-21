@@ -1,4 +1,6 @@
 /** @jsxImportSource react */
+'use client';
+
 import { cva, type VariantProps } from 'class-variance-authority';
 import { AlertCircle, CheckCircle2, FileSpreadsheet, Info, Sparkles } from 'lucide-react';
 import type { ComponentProps, ReactNode } from 'react';

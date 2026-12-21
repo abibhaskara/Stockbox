@@ -1,4 +1,6 @@
 /** @jsxImportSource react */
+'use client';
+
 import { X } from 'lucide-react';
 import { Dialog as SheetPrimitive } from 'radix-ui';
 import type { ComponentProps, ReactNode } from 'react';

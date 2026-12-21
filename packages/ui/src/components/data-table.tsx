@@ -1,4 +1,6 @@
 /** @jsxImportSource react */
+'use client';
+
 import { useVirtualizer } from '@tanstack/react-virtual';
 import { ArrowDown, ArrowUp, ArrowUpDown } from 'lucide-react';
 import { useMemo, useRef, useState, type ReactNode } from 'react';

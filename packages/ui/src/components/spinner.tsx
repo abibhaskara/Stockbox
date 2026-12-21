@@ -1,4 +1,6 @@
 /** @jsxImportSource react */
+'use client';
+
 import { LoaderCircle } from 'lucide-react';
 import { cn } from '../lib/cn';
 import { useUi } from '../i18n';
