@@ -8,30 +8,42 @@ import {
   Popover,
   PopoverContent,
   PopoverTrigger,
+  TopBar,
 } from '@stockbox/ui';
 import { CircleUserRound, LogOut, Settings } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { useState, type ReactNode } from 'react';
 import { useSession } from './session';
+import { useStores } from './stores';
 
 /** Header with the signed-in Google account always visible (moment #1). */
 export function AppShell({ children }: { children: ReactNode }) {
   const t = useTranslations();
+  const router = useRouter();
   const { user, profile } = useSession();
+  const { stores, current } = useStores();
+  const storeName =
+    current?.name ??
+    (stores === undefined
+      ? t('common.loading')
+      : stores.length === 0
+        ? t('stores.emptyTitle')
+        : t('stores.choose'));
   return (
     <div className="min-h-dvh">
-      {/* Becomes the store switcher (TopBar) once stores exist, Step 8. */}
-      <header className="flex h-16 items-center gap-4 border-b border-border px-page-padding">
-        <Link href="/beranda" className="rounded-lg">
-          <LogoSymbol />
-        </Link>
-        <div className="flex min-w-0 flex-1 flex-col">
-          <span className="truncate text-label font-semibold">{t('dashboard.noStore')}</span>
-          <span className="truncate text-caption text-muted-foreground">{user.email}</span>
-        </div>
-        <AccountMenu />
-      </header>
+      <TopBar
+        logo={
+          <Link href="/beranda" className="rounded-lg">
+            <LogoSymbol />
+          </Link>
+        }
+        storeName={storeName}
+        accountEmail={user.email ?? ''}
+        onSwitchStore={() => router.push('/toko')}
+        avatar={<AccountMenu />}
+      />
       <main className="mx-auto flex max-w-4xl flex-col gap-section-gap px-page-padding py-8">
         {profile?.needsReauth ? (
           <Alert

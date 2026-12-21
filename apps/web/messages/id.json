@@ -47,15 +47,12 @@
   "dashboard": {
     "title": "Beranda",
     "greeting": "Halo, {name}",
-    "noStore": "Belum ada toko",
-    "emptyTitle": "Belum ada toko",
-    "emptyBody": "Buat toko pertama Anda. Hanya butuh nama dan jenis usaha.",
-    "createStore": "Buat toko",
-    "stores": "Toko Anda",
-    "loadFailed": "Daftar toko belum bisa dibuka. Data Anda aman. Muat ulang halaman ini.",
     "reauthTitle": "Pemilik perlu masuk lagi",
     "reauthBody": "Izin Google sudah tidak berlaku. Data toko Anda aman di Google Sheets.",
-    "reauthAction": "Masuk lagi"
+    "reauthAction": "Masuk lagi",
+    "openSheet": "Buka di Google Sheets",
+    "recordInSheet": "Catat stok dari Google Sheets di komputer: buka menu Ekstensi, pilih Stockbox, lalu Buka Stockbox.",
+    "staffSoon": "Anda anggota toko ini. Mencatat dari web belum tersedia."
   },
   "account": {
     "menu": "Menu akun",
@@ -99,5 +96,25 @@
     "doneBody": "File “{name}” sudah ada di Google Drive Anda.",
     "openSheet": "Buka di Google Sheets",
     "toHome": "Ke Beranda"
+  },
+  "stores": {
+    "title": "Toko Anda",
+    "create": "Buat toko",
+    "open": "Buka toko",
+    "openNamed": "Buka toko {name}",
+    "sheetOf": "Google Sheets {name}, tab baru",
+    "opened": "Sedang dibuka",
+    "choose": "Pilih toko",
+    "needsReauth": "Pemilik perlu masuk lagi",
+    "emptyTitle": "Belum ada toko",
+    "emptyBody": "Buat toko pertama Anda. Hanya butuh nama dan jenis usaha.",
+    "loadFailed": "Daftar toko belum bisa dibuka. Data Anda aman. Muat ulang halaman ini.",
+    "role": {
+      "pemilik": "Pemilik",
+      "admin": "Admin",
+      "staf": "Staf",
+      "kasir": "Kasir",
+      "lihat": "Hanya melihat"
+    }
   }
 }

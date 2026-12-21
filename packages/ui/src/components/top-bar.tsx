@@ -13,6 +13,8 @@ export type TopBarProps = {
   /** Signed-in Google account — always visible (moment #1, "Is it safe?"). */
   accountEmail: string;
   onSwitchStore?: () => void;
+  /** Replaces the plain logo, e.g. with a link to the home page. */
+  logo?: ReactNode;
   /** Right-hand slot before the avatar (e.g. SyncIndicator, a help button). */
   actions?: ReactNode;
   avatar?: ReactNode;
@@ -23,6 +25,7 @@ export function TopBar({
   storeName,
   accountEmail,
   onSwitchStore,
+  logo = <LogoSymbol className="size-8" />,
   actions,
   avatar,
   className,
@@ -35,7 +38,7 @@ export function TopBar({
         className,
       )}
     >
-      <LogoSymbol className="size-8" />
+      {logo}
       <button
         type="button"
         onClick={onSwitchStore}
